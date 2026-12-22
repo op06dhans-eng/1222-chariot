@@ -295,7 +295,7 @@ function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight
  // 推車拉車的人
  if(!go){for(const p of parts){if(p.ch!='人')continue;const run=p.state=='run';if(!p.slot&&!run)continue;let m=p.m3;if(!m||m.th!==th){m=p.m3=man3(th,'crew');m.th=th;m.p=p;T.root.add(m.g);T.men.add(m)}m.seen=T.fr;
    if(run){m.g.position.set(p.rx,0,p.rz);m.g.rotation.set(0,p.va,0);pose(m,'run',t*12+p.ph)}else{const sc=p.mor<.35;m.g.position.set(p.fx,0,p.fz);m.g.rotation.set(0,sc?Math.sin(t*3+p.ph)*.5:0,sc?Math.sin(t*31+p.ph)*.03:0);pose(m,'push',t*6+p.ph,v>.05?1:0);if(sc)m.hd.rotation.y=Math.sin(t*2.3+p.ph)*1.1;else m.hd.rotation.y=0}}
-  for(const p of F.ox||[]){let m=p.m3;if(!m||m.th!==th){m=p.m3=ox3(th,(p.fx>0?.95:-.95)-p.fx,2.7-p.fz);m.th=th;m.p=p;T.root.add(m.g);T.men.add(m);puff(p.fx,.2,p.fz,8,{s:2.2,v:1.2,a:.4,life:1.2})}m.seen=T.fr;m.g.position.set(p.fx,0,p.fz);oxWalk(m,t*4+p.ph,v>.02?1:0)}
+  for(const p of F.ox||[]){let m=p.m3;if(!m||m.th!==th){m=p.m3=ox3(th,(p.fx>0?.95:-.95)-p.fx,2.7-p.fz);m.th=th;m.p=p;T.root.add(m.g);T.men.add(m);puff(p.fx,.2,p.fz,8,{s:2.2,v:1.2,a:.4,life:1.2})}m.seen=T.fr;m.g.position.set(p.fx,0,p.fz);m.g.rotation.y=p.ry||0;oxWalk(m,t*(p.pan?10:4)+p.ph,p.pan?1.5:v>.02?1:0);const rr=p.rr||0;m.b.rotation.x=-rr*.55;m.b.position.y+=rr*.3;if(p.pan)m.nk.rotation.x=-.25+Math.sin(t*13+p.ph)*.3}
   for(const m of T.men)if(m.seen!=T.fr){kill3(m.g);T.men.delete(m);m.p.m3=null}
   // 自己的車
   const C=T.cart,fe=at('R').length>0;C.g.position.set(rnd(-.02,.02)*sk,0,0);C.wh[0].rotation.x=C.wh[1].rotation.x=-wheelA;C.can.visible=fe;C.post.forEach(p=>{p.scale.y=fe?2.6:.95;p.position.y=fe?2.07:1.25});
