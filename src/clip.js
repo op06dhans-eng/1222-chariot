@@ -49,6 +49,7 @@ function vclip(i,done){const el=$('vv'),box=$('vc');let over=false;
  const stop=()=>{over=true;clearTimeout(VC&&VC.to);el.onended=el.onerror=el.ontimeupdate=el.onplaying=null;try{el.pause()}catch(e){}el.removeAttribute('src');try{el.load()}catch(e){}box.hidden=true;document.body.classList.remove('film');VC=null},
   fail=()=>{if(over)return;stop();vidBad=true;clip(i,done)},fin=()=>{if(over)return;stop();done()};
  unteach();closeSheet();hint('');document.body.classList.add('film');box.hidden=false;$('vb').style.width='0';$('vl').hidden=false;
+ let lt=0,lp=performance.now();const wd=setInterval(()=>{if(over)return clearInterval(wd);const n=performance.now();if(el.currentTime!=lt){lt=el.currentTime;lp=n}else if(lt>0&&n-lp>4000)fin()},500);
  VC={i,t0:performance.now(),kill:()=>{if(!over)stop()},skip:()=>{if(performance.now()-VC.t0>500)fin()},to:setTimeout(()=>{if(!(el.currentTime>0))fail()},5000)};
  el.muted=mute;el.onerror=fail;el.onended=fin;el.onplaying=()=>{$('vl').hidden=true};el.ontimeupdate=()=>{$('vb').style.width=(el.currentTime/(el.duration||14)*100)+'%'};el.src='vid/v'+(i+1)+'.'+(window.__vext||'mp4');
  try{const p=el.play();if(p&&p.catch)p.catch(()=>{if(over)return;el.muted=true;const q=el.play();if(q&&q.catch)q.catch(fail)})}catch(e){fail()}}
