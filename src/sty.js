@@ -179,7 +179,7 @@ const MATES=[[10.5,6.5,1],[21,13,0],[31.5,19.5,1],[-10.5,-6.5,1],[-21,-13,0]];
 function mates3(root,th){return[0,1].map(fr=>{const g=Pv(root);sd=83;for(const[x,z,f]of MATES){const c=mate3(th,f,fr);c.position.set(x,0,z);g.add(c);
   for(let i=0;i<3;i++){const m=spearman3(th,'walk',rr(0,6)+fr*Math.PI);m.g.position.set(x-Math.sign(x)*(3.6+i*1.5),0,z-Math.sign(x)*(2.2+i*.95)+rr(-.3,.3));g.add(m.g)}}
  return bake(g)})}
-window.__s={seen,unteach,STY,ringTex,treeTex,gndTex2,hordeTex,skyTex2,paperTex};
+window.__s={seen,unteach,STY,ringTex,treeTex,gndTex2,hordeTex,skyTex2,paperTex,qual3,get QL(){return QL},set QL(v){QL=v}};
 
 function puffTex(){const c=mk(128,128),x=c.getContext('2d'),B=[[64,72,36],[38,78,25],[90,78,26],[50,50,25],[80,50,23]];for(const[X,Y,R]of B){const q=x.createRadialGradient(X,Y,R*.3,X,Y,R);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(X-R,Y-R,2*R,2*R)}
  x.strokeStyle='rgba(70,70,70,.75)';x.lineWidth=2.6;x.lineCap='round';for(const[X,Y,R]of B){x.beginPath();x.arc(X,Y,R*.62,Math.PI*1.05,Math.PI*1.92);x.stroke();x.beginPath();x.arc(X+R*.12,Y+R*.06,R*.3,Math.PI*1.1,Math.PI*.3);x.stroke()}return c}

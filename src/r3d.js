@@ -1,6 +1,9 @@
 /* ---------- 立體第一人稱（three.js）：這裡只管畫，規則仍在 fp.js ---------- */
 /* 畫法：線描。每個形體是淡彩（或紺底）加墨線（或金線）輪廓，甲片、木紋用線紋貼圖；車與甲冑參照《武經總要》巷戰車、槍車、步人甲、馬甲圖。 */
 let T3=null;const RG=8.6,U3={};
+/* 畫面變卡時自動減輕：QL 0–3，立體畫面解析度依序 ×1、×.8、×.64、×.5，2 以上沙塵減量。只降不升，免得來回跳。 */
+let QL=0,QF=16,QBad=0,QW=0;const QS=[1,.8,.64,.5],QDK=[1,1,.55,.3];
+function qual3(ms){if(!(ms>0)||ms>1000)return;ms=Math.min(ms,250);QW+=ms;QF+=(ms-QF)*.08;if(QW<1500)return;if(QF>31)QBad+=ms;else QBad=Math.max(0,QBad-ms*2);if(QBad>1200&&QL<3){QL++;QBad=0;QW=0;QF=20}}
 function init3(){if(T3!==null)return T3;try{if(!window.THREE)throw 0;const T=THREE,R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});const cam=new T.PerspectiveCamera(),scene=new T.Scene();cam.matrixAutoUpdate=true;scene.add(cam);T3={R,cam,scene,th:{},fr:0,t:0,P:[],M:new T.Matrix4(),Q:new T.Quaternion(),V:new T.Vector3(),S:new T.Vector3(),uL:{value:new T.Vector3(0,1,0)},uFog:{value:new T.Color()},uFogR:{value:new T.Vector2(10,90)},uPx:{value:2},pt:{},uSA:{value:new T.Vector4(0,0,0,1)},uSB:{value:new T.Vector4(.3,.72,0,0)},uRim:{value:new T.Color(0)},uSunC:{value:new T.Color(0)},uSunV:{value:new T.Vector3(0,0,-1)}};$('gl').addEventListener('webglcontextlost',e=>e.preventDefault())}catch(e){T3=false;$('gl').hidden=true}return T3}
 const fixCap=g=>{const n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<n.count;i++)if(Math.abs(n.getY(i))>.999)u.setY(i,.5);return g};
 function geo(k){if(U3[k])return U3[k];const T=THREE;let g;
@@ -224,10 +227,11 @@ function build3(){const T=THREE,go=F.gold,th=T3.cur=theme3(go),s=th.s,sc=T3.scen
 function puff(x,y,z,n,o={}){for(let i=0;i<n;i++){if(T3.P.length>680)T3.P.shift();const l=rnd(.5,1.1)*(o.life||1);T3.P.push({x:x+rnd(-.3,.3),y:y+rnd(0,.3),z:z+rnd(-.3,.3),vx:rnd(-1,1)*(o.v||1)+(o.vx||0),vy:rnd(.3,1.6)*(o.up||1),vz:rnd(-1,1)*(o.v||1)+(o.vz||0),life:l,max:l,s:rnd(.5,1.1)*(o.s||1),c:o.c?1:rnd(.02,.9),g:o.g||0,a:o.a||.4})}}
 /* 每一格 */
 function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight,M=T.M,Q=T.Q,V=T.V,Sc=T.S;T.fr++;const dt=clamp(t-T.t,0,.1);T.t=t;EYE=go?3.7:W<720?2.5:2.3;
- if(T.w!=w||T.h!=h||T.d!=D){T.R.setPixelRatio(D);T.R.setSize(w,h,false);T.w=w;T.h=h;T.d=D}
+ const pnow=performance.now();if(T.pnow&&!window.__manual)qual3(pnow-T.pnow);T.pnow=pnow;const D3=Math.max(Math.min(D,.75),D*QS[QL]);
+ if(T.w!=w||T.h!=h||T.d!=D3){T.R.setPixelRatio(D3);T.R.setSize(w,h,false);T.w=w;T.h=h;T.d=D3}
  const n=.06,f=FL(),hz=HZ()+F.bob,cam=T.cam,sk=shake>0?shake:0;cam.projectionMatrix.makePerspective(-(W/2)/f*n,(W/2)/f*n,hz/f*n,-(H-hz)/f*n,n,1200);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
  cam.position.set(F.cx+rnd(-.035,.035)*sk,EYE+rnd(-.03,.03)*sk,-F.cz);cam.rotation.set(0,-F.yaw,rnd(-.012,.012)*sk);
- th.gnd.uniforms.gz.value=F.gz||0;cam.updateMatrixWorld();T.uL.value.set(...s.L).normalize().transformDirection(cam.matrixWorldInverse);T.uSunV.value.set(...s.sun).normalize().transformDirection(cam.matrixWorldInverse);T.uPx.value=(D>1.4?1.2*D:1.5)*s.px;const ou=th.ov.u;ou.res.value.set(w*D,h*D);ou.sc.value=512*D*.8;ou.ed.value.z=D*clamp(Math.min(w,h)/640,.8,1.7);
+ th.gnd.uniforms.gz.value=F.gz||0;cam.updateMatrixWorld();T.uL.value.set(...s.L).normalize().transformDirection(cam.matrixWorldInverse);T.uSunV.value.set(...s.sun).normalize().transformDirection(cam.matrixWorldInverse);T.uPx.value=(D3>1.4?1.2*D3:1.5)*s.px;const ou=th.ov.u;ou.res.value.set(w*D3,h*D3);ou.sc.value=512*D3*.8;ou.ed.value.z=D3*clamp(Math.min(w,h)/640,.8,1.7);
  // 地上的草石泥水、樹
  const c={tuft:0,rock:0,mud:0,water:0,tree:0,t0:0,t1:0},IN=T.inst,QB=T.QB||(T.QB=new THREE.Quaternion());QB.setFromAxisAngle(V.set(0,1,0),F.yaw);Q.identity();
  for(const o of F.g){const k=o.k3,i=c[k]++;if(k=='tree'){const hh=(o.s||4)*1.55,tk='t'+o.tk;V.set(o.x,hh*.49,o.z);Sc.set(hh*.5,hh,1);M.compose(V,QB,Sc);IN[tk].setMatrixAt(c[tk]++,M)}
@@ -237,7 +241,7 @@ function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight
  for(const q of F.foes){let m=q.m3;if(!m){m=q.m3=horse3(th,T.nr,!go&&(vol==3?T.nr%4!=3:T.nr%2==0));T.nr++;m.f=q;T.root.add(m.g);T.riders.add(m);m.hd=Math.atan2(-q.x,-q.z);m.px=q.x;m.pz=q.z}
   const dx=q.x-m.px,dz=q.z-m.pz,mv=Math.hypot(dx,dz);let want=m.hd;if(q.st=='hold')want=Math.atan2(-q.x,-q.z);else if(mv>1e-4)want=Math.atan2(dx,dz);m.hd+=wrapA(want-m.hd)*Math.min(1,dt*9);m.px=q.x;m.pz=q.z;
   m.g.position.set(q.x,0,q.z);m.g.rotation.y=m.hd;if(m.lance)m.lance.rotation.x=-(.1+.6*clamp((Math.hypot(q.x,q.z)-9)/9,0,1))+Math.sin(q.ph)*.03;m.g.scale.setScalar(q.s/2.5);gallop(m,q.ph,q.st=='hold'?0:1);m.seen=T.fr;
-  if(mv>1e-4&&!coach){const bx=q.x-Math.sin(m.hd)*.9,bz=q.z-Math.cos(m.hd)*.9;if(rnd()<dt*26)puff(bx,.12,bz,1,{s:2.5*q.s/2.6,up:.5,a:go?.42:.62,life:1.6,v:.6,vx:-Math.sin(m.hd)*1.6,vz:-Math.cos(m.hd)*1.6});if(rnd()<dt*10)puff(bx,.05,bz,1,{c:1,s:.2,v:1.7,up:2.3,g:9,a:.6,life:.5})}}
+  if(mv>1e-4&&!coach){const bx=q.x-Math.sin(m.hd)*.9,bz=q.z-Math.cos(m.hd)*.9;if(rnd()<dt*26*QDK[QL])puff(bx,.12,bz,1,{s:2.5*q.s/2.6,up:.5,a:go?.42:.62,life:1.6,v:.6,vx:-Math.sin(m.hd)*1.6,vz:-Math.cos(m.hd)*1.6});if(rnd()<dt*10*QDK[QL])puff(bx,.05,bz,1,{c:1,s:.2,v:1.7,up:2.3,g:9,a:.6,life:.5})}}
  for(const m of T.riders){if(m.seen==T.fr)continue;if(m.fall===undefined){kill3(m.g);T.riders.delete(m);continue}
   if(m.fall==0){puff(m.g.position.x,.8,m.g.position.z,16,{c:1,s:1.5,v:3,up:2.4,g:7,a:.85});puff(m.g.position.x,.2,m.g.position.z,8,{s:2.6,v:1.5,a:.4,life:1.6});m.rv=rnd()<.5?1:-1}
   m.fall+=dt;const u=m.fall,e=Math.min(1,u/.55);m.g.rotation.z=m.rv*e*e*1.5;m.b.rotation.x=.5*Math.sin(Math.min(1,u/.3)*Math.PI);m.g.position.x+=Math.sin(m.hd)*dt*5*(1-e);m.g.position.z+=Math.cos(m.hd)*dt*5*(1-e);gallop(m,m.f.ph+u*14,1-e);
@@ -259,7 +263,7 @@ function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight
  for(const m of T.arrows)if(m.seen!=T.fr){T.root.remove(m);T.arrows.delete(m)}
  // 煙塵
  const pa=T.pts.geometry.attributes,pp=pa.position.array,ps=pa.ps.array;let pn=0;T.P=T.P.filter(p=>(p.life-=dt)>0);for(const p of T.P){p.vy-=p.g*dt;p.x+=p.vx*dt;p.y=Math.max(.03,p.y+p.vy*dt);p.z+=p.vz*dt;if(!go&&!F.run)p.z-=v*5.5*dt;const u=p.life/p.max;pp[pn*3]=p.x;pp[pn*3+1]=p.y;pp[pn*3+2]=p.z;ps[pn*3]=p.s*(p.c>=1?1:2-u*1.25);ps[pn*3+1]=p.a*(p.c>=1?Math.min(1,u*2.5):Math.min(1,u*1.7)*Math.min(1,(1-u)*7));ps[pn*3+2]=p.c;pn++}
- pa.position.needsUpdate=pa.ps.needsUpdate=true;T.pts.geometry.setDrawRange(0,pn);T.pm.uniforms.k.value=f*S*D;
+ pa.position.needsUpdate=pa.ps.needsUpdate=true;T.pts.geometry.setDrawRange(0,pn);T.pm.uniforms.k.value=f*S*D3;
  // 手上的弩
  const hd=T.hand,q0=F.q[0];hd.visible=F.q.length>0&&!F.robe&&!F.run;if(hd.visible){F.kick=Math.max(0,(F.kick||0)-dt*3);const k=F.kick,low=go?clamp(q0/.5,0,1)*.4:clamp(q0/1.6,0,1),a=.98,b=.42,ya=-(H*(.775+low*.2)-hz)/f*a,yb=-(H*(1.03+low*.15)-hz)/f*b;hd.position.set(0,(ya+yb)/2+k*.03,-(a+b)/2+k*.08);V.set(0,ya-yb+k*.06,-(a-b)).normalize();hd.quaternion.setFromUnitVectors(Sc.set(0,0,-1),V);T.hx.set(q0<=0?1:0)}
  T.R.render(T.scene,cam)}
