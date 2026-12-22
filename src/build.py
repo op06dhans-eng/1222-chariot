@@ -1,5 +1,5 @@
 import re,base64,subprocess,urllib.parse,os,sys
-s=open('src.html').read().replace('/*FP*/',open('fp.js').read()).replace('/*R3D*/',open('r3d.js').read()+open('sty.js').read()).replace('/*FILM*/',open('film.js').read()).replace('/*BATTLE*/',open('battle.js').read()).replace('/*CLIP*/',open('clip.js').read())
+s=open('src.html').read().replace('/*WJ*/',open('wj.js').read()).replace('/*FP*/',open('fp.js').read()).replace('/*R3D*/',open('r3d.js').read()+open('sty.js').read()).replace('/*FILM*/',open('film.js').read()).replace('/*BATTLE*/',open('battle.js').read()).replace('/*CLIP*/',open('clip.js').read())
 s0=re.sub(r'(?m)^\s*//.*$','',re.sub(r'/\*(?!FONTS|THREE)[\s\S]*?\*/','',s))  # 註解裡的字不必進字型
 T=''.join(sorted(set(c for c in s0 if ord(c)>0x2000 or c in '0123456789()–')))
 def get(fam,w,name):

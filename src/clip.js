@@ -9,13 +9,13 @@ const cfo=(a,d,o={})=>spawnF(a,d,{v:9.3,sw:0,shot:false,...o}),cut=()=>{F.in=.5}
 const CLIPS=[
 {ttl:'衛青・武剛車',end:10.4,
  cam:[[0,5.2,[17,-15,6.6],[12.5,-18.5,6.6],[0,1]],[5.2,10.4,[-19,-12,5.6],[-15.5,-15.5,5.6],[0,3]]],
- caps:[[1.9,5.2,'武剛車自環為營'],[5.2,7.9,'匈奴騎兵衝不進車營'],[7.9,10.4,'營裡放箭還擊']],
+ caps:[[1.9,5.2,'武剛車自環為營'],[5.2,7.9,'車營擋住騎兵的衝鋒'],[7.9,10.4,'史書接著寫：縱騎兵出擊，單于遁走']],
  marks:[[2.1,5.2,()=>ring(0,0,RG+1.7)]],
  ev:[[3.5,()=>{cfo(-1.5,33);cfo(-1.85,39);cfo(-.35,40);cfo(.05,44);cfo(.4,48);cfo(-1.2,52)}],[5.2,cut],[7.3,()=>cshoot(1)],[8.2,()=>cshoot(0)],[9.1,()=>cshoot(0)]]},
 {ttl:'郭固・車陣法',end:11.2,
  cam:[[0,5.7,[-6.6,8.8,3.3],[-4.8,9.8,3.3],[0,2.2]],[5.7,11.2,[8.2,-7.2,3.9],[9.6,-5.2,3.9],[-.8,5.6]]],
- caps:[[1.9,3.1,'重箱擋箭'],[3.1,4.4,'長槍朝外'],[4.4,5.7,'車上有牀子弩和金鼓'],[5.7,8.6,'槍擋近的，弩射遠的'],[8.6,11.2,'人躲在車箱後面']],
- marks:[[1.9,3.1,()=>box(0,1.3,0,1.9,.62)],[3.1,4.4,()=>box(0,1.45,5.2,1.6,.75)],[4.4,5.7,()=>box(0,1.98,0,1.5,.5)],[8.8,11.2,()=>ring(0,-.8,3.3)]],
+ caps:[[1.9,3.1,'民車之箱增為重箱'],[3.1,4.4,'上置七槍，前後二拒'],[4.4,5.7,'車上有牀子弩和金鼓'],[5.7,8.6,'騎兵衝來，前後有槍為拒'],[8.6,11.2,'前轅有擋板，護住拉車的人']],
+ marks:[[1.9,3.1,()=>box(0,1.3,0,1.9,.62)],[3.1,4.4,()=>box(0,1.45,5.2,1.6,.75)],[4.4,5.7,()=>box(0,1.98,0,1.5,.5)],[8.8,11.2,()=>ring(0,4.7,2.3)]],
  ev:[[3.2,()=>{cfo(-.28,33);cfo(.06,36);cfo(.3,39);cfo(-.1,44);cfo(.2,50)}],[5.7,cut],[7.2,()=>cshoot(1)],[8.9,()=>cshoot(0)],[10,()=>cshoot(0)]]},
 {ttl:'許彥圭・車樣',end:10.8,
  cam:[[0,4.7,[-6.6,9.2,3.1],[-5,10.2,3.1],[0,2.2]],[4.7,10.8,[7,-8.4,3.7],[8.4,-6.2,3.7],[0,2.6]]],
@@ -24,7 +24,7 @@ const CLIPS=[
  ev:[[4.7,cut],[5.1,cjam],[6.3,cflee],[7.7,cox],[9.6,cjam]]},
 {ttl:'宗澤・推戰車',end:11.2,
  cam:[[0,5.1,[6.8,-9.2,3.7],[5.2,-7.6,3.7],[-1,12]],[5.1,11.2,[-11.5,4,3.6],[-11,2,3.6],[0,.5]]],
- caps:[[1.9,3.4,'宗澤的兵推戰車追擊'],[3.4,5.1,'金人佯敗後退'],[5.1,8,'金人回頭，兩頭掩擊'],[8,11.2,'推車的人丟下車逃走']],
+ caps:[[1.9,3.4,'宗澤的兵推戰車追擊'],[3.4,5.1,'金人佯敗後退'],[5.1,8,'追到南華，金人兩頭掩擊'],[8,11.2,'推車的人丟下車逃走']],
  marks:[[1.9,3.4,()=>ring(0,-.6,3.7)],[3.4,5.1,()=>{const r=F.foes.filter(f=>f.st=='retreat');return r.length&&ring(r.reduce((a,f)=>a+f.x,0)/r.length,r.reduce((a,f)=>a+f.z,0)/r.length,7.5)}],[8.2,11.2,()=>{const p=parts.filter(p=>p.state=='run').sort((a,b)=>Math.hypot(a.rx,a.rz)-Math.hypot(b.rx,b.rz))[0];return p&&box(p.rx,.9,p.rz,.75,1.05)}]],
  ev:[[0,()=>{for(let i=0;i<5;i++)F.foes.push({x:(i-2)*3.2,z:11+((i*7)%5)*1.8,st:'retreat',i,v:2.6,ph:i*1.3,s:2.8,sw:(i-2)*.25,shot:false})}],
   [3.7,()=>{cfo(-.3,30);cfo(.1,33);cfo(.36,36);cfo(Math.PI-.25,31);cfo(Math.PI+.12,34);cfo(Math.PI+.34,38)}],[5.1,()=>{cut();F.foes.forEach(f=>{if(f.st=='retreat')f.dead=1})}],[7.3,cflee],[8.1,cflee],[9.2,cflee]]}];
@@ -39,11 +39,13 @@ function vclip(i,done){const el=$('vv'),box=$('vc');let over=false;
  try{const p=el.play();if(p&&p.catch)p.catch(()=>{if(over)return;el.muted=true;const q=el.play();if(q&&q.catch)q.catch(fail)})}catch(e){fail()}}
 $('vc').onclick=()=>{if(VC)VC.skip()};
 function clip(i,done){const K=CLIPS[i];done=done||(()=>start(i,1));if(K&&!vidBad&&!window.__novid)return vclip(i,done);if(!K||!init3()){done();return}
- start(i,1);closeSheet();hint('');
+ clipSet(i);
+ CLIP={i,T:0,end:K.end,done,eye:3,hz:W<720?.47:.37};document.body.classList.add('film');enterFP(i==0);F.in=.7;camClip()}
+/* 替玩家把這一卷的標準配置擺好（示範與測試共用） */
+function clipSet(i){start(i,1);closeSheet();hint('');
  if(i==1){const P={B:'箱箱箱弩鼓弩',F:'槍槍',A:'槍槍',R:'氈'};for(const k in P)[...P[k]].forEach((c,j)=>place(add(c),[k,j]));[0,1,2,4,5].forEach(j=>place(add('人'),['P',j]))}
  if(i==2){[0,1].forEach(k=>place(add('輪'),['W',k]));place(add('轅'),['F',0])}
- if(i==3)[1,2,4,5].forEach(j=>place(add('人'),['P',j]));
- CLIP={i,T:0,end:K.end,done,eye:3,hz:W<720?.47:.37};document.body.classList.add('film');enterFP(i==0);F.in=.7;camClip()}
+ if(i==3)[1,2,4,5].forEach(j=>place(add('人'),['P',j]))}
 function camClip(){const C=CLIP,K=CLIPS[C.i],c=K.cam.find(c=>C.T<c[1])||K.cam[K.cam.length-1],q=clamp((C.T-c[0])/(c[1]-c[0]),0,1),far=clamp(.806*FL()/(W/2),1,1.42),[lx,lz]=c[4];
  const x=lerp(c[2][0],c[3][0],q),z=lerp(c[2][1],c[3][1],q);F.cx=lx+(x-lx)*far;F.cz=lz+(z-lz)*far;C.eye=lerp(c[2][2],c[3][2],q)*(1+(far-1)*.45);F.yaw=Math.atan2(lx-F.cx,lz-F.cz);F.bob=0;F.turn=undefined}
 function upClip(dt){const C=CLIP,T0=C.T;C.T+=dt;t+=dt;for(const[a,f]of CLIPS[C.i].ev)if(C.T>=a&&T0<=a&&(a>0||T0==0))f();upFP(dt);if(CLIP!==C)return;camClip();if(C.T>=C.end)endClip()}

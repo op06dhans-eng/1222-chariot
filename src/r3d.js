@@ -82,7 +82,7 @@ function theme3(go){const s=SK=styOf(go),k=s.id+(go?'g':'i');if(T3.th[k])return 
  else{L('wood',c('wood'));L('woodD',c('woodD'));L('plank',c('plank'),{pat:'wood',rep:[3,1],pa:.5*P});L('felt',c('felt'),{pat:'felt',rep:[12,12],pa:.4*P,hk:0,shade:s.sA[0]?mixC(c('felt'),s.ink,.22):undefined});L('cover',c('cover'),{pat:'wood',rep:[3,1],pa:.4*P,ds:1});
   L('iron',c('iron'));L('armor',c('armor'),{pat:'scale',rep:[16,7],pa:.8*P});L('armorD',c('armor'),{pat:'scale',rep:[12,3],pa:.8*P,ds:1});L('steel',c('steel'));L('red',c('red'));m.hempV=N.hemp.map((x,i)=>LM(m,c('hemp',i)));m.hemp=m.hempV[0];L('hempD',c('hempD'));L('wrap',c('wrap'));L('scarf',c('scarf'));L('skin',c('skin'));L('armorR',c('armorR'));L('bowc',c('bowc'));L('rock',c('rock'));L('tree',c('tree'));L('leaf',c('leaf'));
   m.horse=N.horse.map((x,i)=>LM(m,c('horse',i)));m.robe=N.robe.map((x,i)=>LM(m,c('robe',i)));L('mane',c('mane'));L('fur',c('fur'),{pat:'fur',rep:[6,4],pa:.6*P});L('hoof',c('hoof'));L('harm',c('harm'),{pat:'lam',rep:[6,3],pa:.8*P});L('hscale',c('hscale'),{pat:'scale',rep:[10,6],pa:.8*P});L('trim',c('trim'));L('tass',c('red'),{pat:'fur',rep:[5,1],pa:.55*P});L('strap',c('strap'));L('sad',c('sad'),{pat:'felt',rep:[3,3],pa:.3*P});L('farmor',c('farmor'),{pat:'scale',rep:[16,7],pa:.8*P});L('farmorD',c('farmor'),{pat:'scale',rep:[12,3],pa:.8*P,ds:1});L('fharm',c('fharm'),{pat:'lam',rep:[8,4],pa:.8*P});L('fhscale',c('fhscale'),{pat:'scale',rep:[10,6],pa:.8*P});L('firon',c('firon'));L('ftrim',c('ftrim'));L('mask',c('mask'));
-  m.hand={woodD:LM(m,c('hwoodD')),wood:LM(m,c('hwood')),iron:LM(m,c('hiron')),bowc:LM(m,c('bowc')),wrap:m.wrap,steel:m.steel,red:m.red,sleeve:LM(m,c('hempD'),{pat:'felt',rep:[5,9],pa:.35*P}),skin:m.skin}}
+  m.hand={trim:m.trim,woodD:LM(m,c('hwoodD')),wood:LM(m,c('hwood')),iron:LM(m,c('hiron')),bowc:LM(m,c('bowc')),wrap:m.wrap,steel:m.steel,red:m.red,sleeve:LM(m,c('hempD'),{pat:'felt',rep:[5,9],pa:.35*P}),skin:m.skin}}
  const tx=(c,rx=1,ry=1)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=T3.R.capabilities.getMaxAnisotropy();return t},bt=new T.CanvasTexture(blotTex());
  m.sky=new T.MeshBasicMaterial({map:tx(skyTex2(s)),fog:false,side:T.DoubleSide,depthWrite:false});
  m.ring=ringTex(s).map(c=>{const t=tx(c);t.wrapS=T.ClampToEdgeWrapping;return new T.MeshBasicMaterial({map:t,fog:false,side:T.DoubleSide,transparent:true,depthWrite:false})});
@@ -106,7 +106,7 @@ const CORPSE=[5,4,2,1];
 function kill3(g){g.traverse(o=>{if(o.geometry&&o.geometry.own)o.geometry.dispose()});if(g.parent)g.parent.remove(g)}
 function man3(th,kind,raw){const g=new THREE.Group(),o={g,kind},sol=kind=='sold',top=sol?th.armorR:th.hempV[(T3.nm=(T3.nm||0)+1)%th.hempV.length],leg=sol?th.armorR:th.hempD,hip=o.hip=Pv(g,0,.88,0);
  for(const s of[-1,1]){const t1=Pv(hip,s*.1,0,0);Tc(t1,leg,.095,.08,.46,0,-.23,0);if(sol){Tc(t1,th.armor,.105,.14,.4,0,-.2,.005,0,1.1);Tc(t1,th.trim,.143,.146,.04,0,-.385,.005,0,1.1);Tc(t1,th.red,.148,.15,.022,0,-.415,.005,0,1.1)}
-  const sh=Pv(t1,0,-.44,0);Tc(sh,sol?th.scarf:th.wrap,.075,.055,.4,0,-.2,0);if(sol)Tc(sh,th.trim,.079,.077,.03,0,-.03,0);else for(const y of[-.1,-.22])Tc(sh,th.hempD,.07,.066,.02,0,y,0);B(sh,th.scarf,.11,.07,.25,0,-.42,.05);o[s<0?'tl':'tr']=t1;o[s<0?'sl':'sr']=sh}
+  const sh=Pv(t1,0,-.44,0);Sp(sh,leg,.083,.083,.083,0,0,0);Tc(sh,sol?th.scarf:th.wrap,.075,.055,.4,0,-.2,0);if(sol)Tc(sh,th.trim,.079,.077,.03,0,-.03,0);else for(const y of[-.1,-.22])Tc(sh,th.hempD,.07,.066,.02,0,y,0);Sq(sh,th.scarf,.062,.048,.135,0,-.425,.05);o[s<0?'tl':'tr']=t1;o[s<0?'sl':'sr']=sh}
  const to=o.to=Pv(hip,0,0,0);
  if(sol){Tc(to,th.armor,.2,.19,.54,0,.3,0,0,.68);Tc(to,th.trim,.198,.201,.035,0,.05,0,0,.69);Tc(to,th.wrap,.2,.2,.055,0,.12,0,0,.7);Sq(to,th.trim,.04,.04,.03,0,.12,.14);Tc(to,th.armor,.1,.33,.2,0,.5,0,0,.62);Tc(to,th.red,.105,.105,.03,0,.6,0);
   B(to,th.wrap,.36,.028,.02,0,.4,.128);Sq(to,th.trim,.035,.035,.02,0,.4,.136);for(const s of[-1,1]){Sq(to,th.armor,.105,.14,.125,s*.275,.49,0);Tc(to,th.trim,.108,.112,.025,s*.28,.385,0,0,1.1)}}
@@ -114,7 +114,11 @@ function man3(th,kind,raw){const g=new THREE.Group(),o={g,kind},sol=kind=='sold'
  Cy(to,th.skin,.055,.1,0,.6,0);const hd=o.hd=Pv(to,0,.6,0);Sq(hd,th.skin,.103,.12,.108,0,.13,.008);
  if(sol){Sq(hd,th.iron,.128,.108,.132,0,.215,0);Tc(hd,th.trim,.135,.137,.032,0,.186,0);Ms(hd,'curt',th.armorD,'cyl',.215,.22,.215,0,.09,-.01);Tc(hd,th.trim,.03,.05,.05,0,.33,0);Sq(hd,th.red,.04,.07,.04,0,.405,0);Tc(hd,th.red,.015,.045,.09,0,.37,-.03,-.5)}
  else{Sq(hd,th.scarf,.112,.075,.118,0,.215,-.005);Sq(hd,th.scarf,.05,.04,.05,0,.24,-.11);B(hd,th.scarf,.05,.11,.02,0,.13,-.12)}
- o.sol=sol;o.top=top;for(const s of[-1,1]){const a=Pv(to,s*.27,.52,0);Cy(a,top,.06,.3,0,-.15,0);const f=Pv(a,0,-.3,0);Tc(f,sol?th.iron:top,.055,.045,.26,0,-.13,0);if(sol)Tc(f,th.trim,.048,.047,.025,0,-.245,0);Sq(f,th.skin,.045,.05,.045,0,-.29,0);o[s<0?'al':'ar']=a;o[s<0?'fl':'fr']=f}
+ o.sol=sol;o.top=top;
+ /* 手臂：肩頭、手肘各有一顆圓球，和身體、上下臂互相咬合，輪廓線才連成一個人，不會像另外接上去的 */
+ for(const s of[-1,1]){const a=Pv(to,s*(sol?.25:.228),.538,0);Sp(a,top,.088,.086,.09,0,0,0);Tc(a,top,.08,.062,.3,0,-.15,0);const f=Pv(a,0,-.3,0);Sp(f,top,.064,.064,.064,0,0,0);Tc(f,sol?th.iron:top,.06,.047,.25,0,-.125,0);if(sol)Tc(f,th.trim,.05,.049,.025,0,-.235,0);else Tc(f,th.wrap,.05,.049,.03,0,-.238,0);Sq(f,th.skin,.052,.058,.054,0,-.288,0);o[s<0?'al':'ar']=a;o[s<0?'fl':'fr']=f}
+ /* 臉：眉、眼、鼻、鬚 */
+ for(const s of[-1,1]){Sq(hd,th.hoof,.017,.011,.01,s*.04,.15,.104);B(hd,th.hoof,.05,.012,.012,s*.042,.178,.1,0,0,s*-.22)}Sq(hd,th.skin,.016,.026,.02,0,.125,.112);B(hd,th.hoof,.06,.012,.012,0,.082,.1);
  const sh=new THREE.Mesh(geo('disc'),th.shadow);sh.scale.set(.42,1,.42);sh.position.y=.02;g.add(sh);if(!raw)bakeL(g);return o}
 /* 牛（卷三：兵夫賣衣租來拉車）：身、肩峰、角、軛與拉繩；o.lg 四條腿 */
 function ox3(th,tx=0,tz=-3.6){const g=new THREE.Group(),o={g},c=th.horse[1],lt=th.wrap,b=o.b=Pv(g);
@@ -128,16 +132,30 @@ function ox3(th,tx=0,tz=-3.6){const g=new THREE.Group(),o={g},c=th.horse[1],lt=t
 function oxWalk(o,ph,k){for(let i=0;i<4;i++){const q=ph+(i==0||i==3?0:Math.PI);o.lg[i][0].rotation.x=Math.sin(q)*.36*k;o.lg[i][1].rotation.x=Math.max(0,-Math.cos(q))*.5*k}o.nk.rotation.x=.1+Math.sin(ph*2)*.05*k;o.tl.rotation.z=Math.sin(ph*.7)*.25;o.b.position.y=Math.abs(Math.sin(ph))*.02*k}
 // 持槍的步兵：兩手真的握在槍桿上（後手在腰、前手在胸前），槍尖斜指向前上方
 function spearman3(th,k='guard',ph=0){const o=man3(th,'sold',1);pose(o,k,ph,.7);if(k!='guard')o.to.rotation.x=.14;const to=o.to;to.remove(o.al);to.remove(o.ar);const R=[.14,.2,-.16],Fp=[.05,.45,.4],d=new THREE.Vector3(Fp[0]-R[0],Fp[1]-R[1],Fp[2]-R[2]).normalize(),P=(q,s)=>[q[0]+d.x*s,q[1]+d.y*s,q[2]+d.z*s];
- limb(to,o.top,[.27,.52,0],[.35,.25,-.2],.062,.055);limb(to,th.iron,[.35,.25,-.2],R,.052,.044);Sq(to,th.skin,.048,.048,.048,...R);limb(to,o.top,[-.27,.52,0],[-.22,.3,.26],.062,.055);limb(to,th.iron,[-.22,.3,.26],Fp,.052,.044);Sq(to,th.skin,.048,.048,.048,...Fp);
+ limb(to,o.top,[.255,.535,0],[.35,.25,-.2],.08,.062);limb(to,th.iron,[.35,.25,-.2],R,.058,.046);Sq(to,th.skin,.054,.054,.054,...R);limb(to,o.top,[-.255,.535,0],[-.22,.3,.26],.08,.062);limb(to,th.iron,[-.22,.3,.26],Fp,.058,.046);Sq(to,th.skin,.054,.054,.054,...Fp);for(const q of[[.255,.535,0],[-.255,.535,0]])Sp(to,o.top,.094,.09,.094,...q);for(const q of[[.35,.25,-.2],[-.22,.3,.26]])Sp(to,o.top,.064,.064,.064,...q);
  Spear(to,th,P(R,-.8),P(Fp,2.25),1.15);bakeL(o.g);return o}
 function pose(o,k,ph=0,amp=1){const s=Math.sin(ph),c=Math.cos(ph),R=(q,v)=>q.rotation.x=v;
  if(k=='kneel'){R(o.tl,-1.45);R(o.sl,1.45);R(o.tr,.15);R(o.sr,1.45);o.hip.position.y=.5;R(o.to,.12);R(o.al,-1.3);R(o.fl,-.15);R(o.ar,-.85);R(o.fr,-1);R(o.hd,0);return}
  if(k=='guard'){R(o.tl,-.55);R(o.sl,.5);R(o.tr,.38);R(o.sr,.12);o.hip.position.y=.8;R(o.to,.2);R(o.al,-1.05);R(o.fl,-.3);R(o.ar,-.5);R(o.fr,-1.1);R(o.hd,-.12);return}
  const A=(k=='run'?1:.55)*amp;R(o.tl,-s*A);R(o.tr,s*A);R(o.sl,Math.max(0,c)*A*1.2);R(o.sr,Math.max(0,-c)*A*1.2);o.hip.position.y=.88+Math.abs(c)*.04*A-(k=='push'?.06:0);
  if(k=='push'){R(o.to,.6);R(o.al,-1.3);R(o.ar,-1.3);R(o.fl,-.35);R(o.fr,-.35);R(o.hd,-.45)}else{R(o.to,k=='run'?.32:.08);R(o.al,s*A);R(o.ar,-s*A);R(o.fl,k=='run'?-1.2:-.2);R(o.fr,k=='run'?-1.2:-.2);R(o.hd,0)}}
-function xbow3(th){const g=new THREE.Group();B(g,th.woodD,.06,.06,.74,0,0,0);B(g,th.wood,.05,.1,.2,0,-.06,-.27);B(g,th.iron,.07,.03,.1,0,.04,-.08);B(g,th.iron,.02,.07,.02,0,-.06,-.1);Ms(g,'ring',th.iron,'sph',.05,.05,.05,0,0,.42);
- for(const s of[-1,1]){B(g,th.bowc,.22,.045,.06,s*.1,0,.33,0,s*.2,0);B(g,th.bowc,.2,.035,.045,s*.285,0,.27,0,s*.5,0);Sp(g,th.iron,.025,.025,.025,s*.36,0,.225)}g.s1=new THREE.Mesh(geo('box'),mk_(th.wrap,'box'));g.s2=new THREE.Mesh(geo('box'),mk_(th.wrap,'box'));g.add(g.s1,g.s2);
- const bo=g.bolt=Pv(g,0,.045,.08);Cy(bo,th.wrap,.011,.5,0,0,0,Math.PI/2,0,'cyl6');Cy(bo,th.steel,.024,.09,0,0,.29,Math.PI/2,0,'cone5');B(bo,th.red,.05,.004,.1,0,0,-.2);g.set=d=>{if(g.d===d)return;g.d=d;const n=d?[0,.035,-.08]:[0,.035,.25];span(g.s1,[-.35,.02,.25],n,.006);span(g.s2,[.35,.02,.25],n,.006);bo.visible=!!d};g.set(1);return g}
+function xbow3(th){const g=new THREE.Group(),tr=th.trim||th.iron;
+ /* 弩臂：前窄後寬，上面一道矢道，三道銅箍，尾端圓收 */
+ B(g,th.woodD,.058,.06,.56,0,0,-.04);B(g,th.woodD,.05,.052,.22,0,.002,.33);Sq(g,th.woodD,.031,.033,.07,0,-.001,-.32);B(g,th.wood,.02,.008,.64,0,.033,.07);B(g,th.wood,.05,.026,.26,0,-.036,-.16);
+ for(const z of[-.29,.03,.225])B(g,tr,.064,.066,.016,0,0,z);
+ /* 弩機：銅郭、望山、兩片牙、懸刀 */
+ B(g,th.iron,.05,.024,.13,0,.04,-.105);B(g,th.iron,.012,.075,.02,0,.088,-.16,-.22);for(const s of[-1,1])B(g,th.iron,.009,.032,.016,s*.015,.064,-.08);B(g,th.iron,.016,.09,.022,0,-.08,-.1,.32);
+ /* 踏鐙 */
+ Ms(g,'ring',th.iron,'sph',.052,.052,.052,0,0,.47);
+ /* 弩弓：每邊五段彎成反曲，中段粗、弓梢細，段與段之間用圓球接順；三道纏繩，弭頭包鐵 */
+ const K=[[0,.34],[.1,.338],[.2,.318],[.29,.28],[.365,.232],[.42,.205],[.445,.222]],rr=i=>.027-.0033*i,V=(i,s,u)=>[s*(K[i][0]+(K[i+1][0]-K[i][0])*u),0,K[i][1]+(K[i+1][1]-K[i][1])*u];
+ for(const s of[-1,1]){for(let i=0;i<6;i++){const a=[s*K[i][0],0,K[i][1]],b=[s*K[i+1][0],0,K[i+1][1]],m=i>3?th.wood:th.bowc;limb(g,m,a,b,rr(i),rr(i+1));Sp(g,m,rr(i+1),rr(i+1),rr(i+1),...b)}
+  for(const[i,u,m]of[[0,.75,th.red],[1,.55,tr],[2,.5,th.red],[3,.55,tr],[3,.98,th.red]])limb(g,m,V(i,s,u-.07),V(i,s,u+.07),rr(i)+.004,rr(i)+.004);Sp(g,th.iron,.011,.011,.011,s*.447,0,.224)}
+ Sp(g,th.bowc,.029,.029,.029,0,0,.34);for(const z of[.305,.34,.375])B(g,th.wrap,.068,.012,.012,0,.03,z);B(g,th.wrap,.012,.068,.085,-.03,0,.34);B(g,th.wrap,.012,.068,.085,.03,0,.34);
+ g.s1=new THREE.Mesh(geo('box'),mk_(th.wrap,'box'));g.s2=new THREE.Mesh(geo('box'),mk_(th.wrap,'box'));g.add(g.s1,g.s2);
+ /* 弩箭：桿、鐵鏃、兩片交叉的紅羽 */
+ const bo=g.bolt=Pv(g,0,.046,.08);Cy(bo,th.wrap,.011,.52,0,0,0,Math.PI/2,0,'cyl6');Cy(bo,th.steel,.024,.1,0,0,.3,Math.PI/2,0,'cone5');Cy(bo,th.iron,.014,.03,0,0,.25,Math.PI/2,0,'cyl6');B(bo,th.red,.052,.004,.11,0,0,-.2);B(bo,th.red,.004,.052,.11,0,0,-.2);
+ g.set=d=>{if(g.d===d)return;g.d=d;const n=d?[0,.04,-.08]:[0,.04,.24];span(g.s1,[-.445,.008,.222],n,.0055);span(g.s2,[.445,.008,.222],n,.0055);bo.visible=!!d};g.set(1);return g}
 /* 馬與騎手。arm＝披馬甲（面簾、雞項、盪胸、馬身甲、搭後）的重騎。長矛夾在右腋下、右手握桿；馬刀舉過頭。 */
 function horse3(th,i,arm){const g=new THREE.Group(),o={g,arm},hc=th.horse[i%th.horse.length],rb=arm?th.farmor:th.robe[i%th.robe.length],b=o.b=Pv(g),A=th.fharm,SC=th.fhscale,tr=th.ftrim;
  Sq(b,hc,.3,.33,.66,0,1.27,-.02);Sq(b,hc,.285,.37,.36,0,1.31,.5);Sq(b,hc,.315,.37,.4,0,1.33,-.52);Sq(b,hc,.17,.15,.3,0,1.6,.36);
@@ -164,9 +182,9 @@ function horse3(th,i,arm){const g=new THREE.Group(),o={g,arm},hc=th.horse[i%th.h
  else{Tc(to,th.fur,.19,.19,.07,0,.13,0,0,.7);B(to,tr,.07,.5,.02,.06,.4,.125,0,0,-.5);Sq(to,th.fur,.2,.07,.13,0,.66,0);Sq(to,th.fur,.137,.1,.137,0,.89,0);Cy(to,th.fur,.152,.07,0,.85,0);for(const s of[-1,1])Sq(to,th.fur,.05,.13,.09,s*.12,.75,-.03);Sq(to,th.fur,.11,.13,.05,0,.75,-.1);Sq(to,th.red,.03,.03,.03,0,.99,0)}
  B(to,th.bowc,.05,.6,.2,-.24,.26,-.22,.3);for(const u of[-.03,.03])Rod(to,th.wrap,[-.27+u,.5,-.3],[-.27+u,.72,-.38],.012);
  // 兩臂與兵器（畫在不前傾的騎手座標裡，矛才是平的）
- const up=arm?rb:rb,fa=arm?th.firon:rb,SL=[-.28,.53,.19],SR=[.28,.53,.19];limb(r,up,SL,[-.34,.26,.3],.066,.058);limb(r,fa,[-.34,.26,.3],[-.13,.3,.6],.055,.045);Sq(r,th.skin,.048,.048,.05,-.13,.3,.6);for(const s of[-1,1])Rod(b,th.strap,[-.13,1.93,.55],[s*.07,1.86,1.4],.009);
- if(i%3==1){limb(r,up,SR,[.47,.74,.12],.066,.058);limb(r,fa,[.47,.74,.12],[.43,1.03,.34],.055,.045);Sq(r,th.skin,.048,.05,.048,.43,1.03,.34);B(r,tr,.13,.03,.05,.43,1.07,.36,-.5);limb(r,th.steel,[.43,1.06,.36],[.4,1.5,.62],.034,.03,.28);limb(r,th.steel,[.4,1.5,.62],[.39,1.84,.96],.03,.006,.28)}
- else{const H=[.28,.44,.42],lp=o.lance=Pv(r,...H),T0=[.04,-.03,-1.0],T1=[-.07,.03,2.6];limb(r,up,SR,[.42,.25,.14],.066,.058);limb(r,fa,[.42,.25,.14],H,.055,.045);Sq(r,th.skin,.052,.052,.055,...H);Spear(lp,th,T0,T1,1,th.mane);
+ const up=arm?rb:rb,fa=arm?th.firon:rb,SL=[-.28,.53,.19],SR=[.28,.53,.19];limb(r,up,SL,[-.34,.26,.3],.082,.064);limb(r,fa,[-.34,.26,.3],[-.13,.3,.6],.06,.048);Sq(r,th.skin,.054,.054,.056,-.13,.3,.6);for(const q of[SL,SR])Sp(r,up,.096,.092,.096,...q);Sp(r,up,.066,.066,.066,-.34,.26,.3);for(const s of[-1,1])Rod(b,th.strap,[-.13,1.93,.55],[s*.07,1.86,1.4],.009);
+ if(i%3==1){limb(r,up,SR,[.47,.74,.12],.082,.064);limb(r,fa,[.47,.74,.12],[.43,1.03,.34],.06,.048);Sp(r,up,.066,.066,.066,.47,.74,.12);Sq(r,th.skin,.054,.056,.054,.43,1.03,.34);B(r,tr,.13,.03,.05,.43,1.07,.36,-.5);limb(r,th.steel,[.43,1.06,.36],[.4,1.5,.62],.034,.03,.28);limb(r,th.steel,[.4,1.5,.62],[.39,1.84,.96],.03,.006,.28)}
+ else{const H=[.28,.44,.42],lp=o.lance=Pv(r,...H),T0=[.04,-.03,-1.0],T1=[-.07,.03,2.6];limb(r,up,SR,[.42,.25,.14],.082,.064);limb(r,fa,[.42,.25,.14],H,.06,.048);Sp(r,up,.066,.066,.066,.42,.25,.14);Sq(r,th.skin,.056,.056,.058,...H);Spear(lp,th,T0,T1,1,th.mane);
   if(i%2==0){const p=new THREE.Mesh(geo('plane'),th.pen);p.scale.set(.5,.2,1);p.position.set(T1[0],T1[1]-.13,T1[2]-.62);p.rotation.y=Math.PI/2;lp.add(p)}}
  if(i%4==2){Rod(to,th.woodD,[-.22,.2,-.28],[-.22,2.3,-.36],.018);const p=new THREE.Mesh(geo('plane'),th.pen);p.scale.set(.66,.3,1);p.position.set(-.56,2.12,-.36);to.add(p)}
  const sh=new THREE.Mesh(geo('disc'),th.shadow);sh.scale.set(.6,1,1.4);sh.position.y=.02;g.add(sh);bakeL(g);return o}
@@ -176,9 +194,18 @@ function gallop(o,ph,k){const L=o.lg,s=Math.sin(ph),c=Math.cos(ph);for(let i=0;i
  o.b.position.y=(.08+.13*s)*k;o.b.rotation.x=(.03+.085*c)*k;o.r.position.y=1.62+.05*c*k;o.to.rotation.x=k?.36+.09*s:.12;o.nk.rotation.x=k?.3+.14*s:Math.sin(ph*.13)*.07;o.hp.rotation.x=k?-.14*s:0;
  o.mane[0].rotation.x=k?-.12+.1*Math.sin(ph*2):0;const T=o.tail;T[0].rotation.x=k?.5+.14*Math.sin(ph*2):0;T[1].rotation.x=k?.1+.2*Math.sin(ph*2-1):0;T[2].rotation.x=k?.04+.26*Math.sin(ph*2-2):0}
 /* 槍：桿、葉形槍頭、纓（k＝纓的大小；tm＝纓的材質，預設朱紅） */
-function Spear(p,th,a,b,k=1,tm){const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),l=d.length();d.normalize();const P=s=>[A.x+d.x*s,A.y+d.y*s,A.z+d.z*s];tm=tm||th.tass;Rod(p,th.woodD,a,b,.028);
- const bl=new THREE.Mesh(geo('sph'),mk_(th.steel,'sph'));span(bl,P(l-.02),P(l+.52),1);bl.scale.set(.075,.27,.017);p.add(bl);limb(p,th.trim,P(l-.07),P(l+.02),.04,.032);
- const q=P(l-.1);Sq(p,tm,.05*k,.05*k,.05*k,...q);for(let j=0;j<7;j++){const an=j/7*TAU+.4,sx=Math.cos(an)*.11*k,sz=Math.sin(an)*.11*k,e=P(l-.1-(.2+.06*(j%3))*k);limb(p,tm,q,[e[0]+sx,e[1]-(.2+.05*(j%2))*k,e[2]+sz*.5],.03*k,.014*k)}}
+function Spear(p,th,a,b,k=1,tm,wind){const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),l=d.length();d.normalize();const P=s=>[A.x+d.x*s,A.y+d.y*s,A.z+d.z*s];tm=tm||th.tass;Rod(p,th.woodD,a,b,.028);
+ /* 槍頭：柳葉形的刃、一道中脊、銅銎與箍 */
+ const bl=new THREE.Mesh(geo('sph'),mk_(th.steel,'sph'));span(bl,P(l+.03),P(l+.6),1);bl.scale.set(.068,.285,.015);p.add(bl);limb(p,th.steel,P(l),P(l+.52),.021,.005);
+ limb(p,th.trim,P(l-.13),P(l+.06),.041,.029);limb(p,th.trim,P(l-.15),P(l-.115),.049,.049);
+ /* 槍纓：纓頭一顆結，底下一圈傘狀的纓托，再垂下十二縷長短不一的絲；絲照重力往下垂，不跟著槍桿斜 */
+ const q=P(l-.2),R=.046*k;
+ /* wind：車上的槍，纓做成獨立的一束，每格擺動（tassW），絲往車後飄 */
+ if(wind){const tg=Pv(p,...q);Sq(tg,tm,R,R*.85,R,0,0,0);limb(tg,tm,[0,-.15*k,-.02*k],[0,0,0],.08*k,.034*k);
+  for(let j=0;j<14;j++){const an=j/14*TAU+.2,c=Math.cos(an),n=Math.sin(an),v=((j*5)%4)*.05,p0=[c*.05*k,-.1*k,n*.05*k],p1=[c*.1*k,-(.26+v*.4)*k,(n*.08-.1)*k],p2=[c*.13*k,-(.42+v)*k,(n*.09-.2-v*.4)*k],p3=[c*.14*k,-(.54+v*1.3)*k,(n*.09-.31-v*.5)*k];limb(tg,tm,p0,p1,.023*k,.019*k);limb(tg,tm,p1,p2,.019*k,.013*k);limb(tg,tm,p2,p3,.013*k,.005*k);Sp(tg,tm,.019*k,.019*k,.019*k,...p1);Sp(tg,tm,.013*k,.013*k,.013*k,...p2)}
+  wind.push({g:tg,ph:wind.length*1.7});return}
+ Sq(p,tm,R,R*.85,R,...q);limb(p,tm,[q[0],q[1]-.16*k,q[2]],q,.082*k,.034*k);
+ for(let j=0;j<12;j++){const an=j/12*TAU+.26,c=Math.cos(an),n=Math.sin(an),len=(.3+.05*((j*5)%4))*k,y0=q[1]-.11*k;limb(p,tm,[q[0]+c*.05*k,y0,q[2]+n*.05*k],[q[0]+c*.1*k-d.x*.03,y0-len,q[2]+n*.1*k-d.z*.03],.021*k,.007*k)}}
 /* 車：參照巷戰車、運乾糧車——欄杆車箱、多輻大輪、雙轅 */
 function wheel3(g,th,x,z,r){const w=Pv(g,x,r,z);Ms(w,'rim',th.woodD,'sph',1.5,r,r);Ms(w,'rim',th.wood,'sph',.9,r*.88,r*.88);Cy(w,th.wood,.14,.34,0,0,0,0,Math.PI/2);Cy(w,th.woodD,.075,.46,0,0,0,0,Math.PI/2);Cy(w,th.iron,.03,.5,0,0,0,0,Math.PI/2);for(let i=0;i<9;i++)B(w,th.wood,.04,r*1.9,.05,0,0,0,i/9*Math.PI,0,0);return w}
 function cart3(root,th){const g=new THREE.Group(),o={g,wall:{},sp:null,sig:'',st:null,stn:-1};root.add(g);
@@ -190,8 +217,9 @@ function cart3(root,th){const g=new THREE.Group(),o={g,wall:{},sp:null,sig:'',st
  if(vol==1){const s=Pv(g,0,0,4.95);B(s,th.wood,1.7,1.15,.06,0,.78,0);const t=new THREE.Mesh(geo('plane'),th.tiger);t.scale.set(1.6,1.08,1);t.position.set(0,.78,.04);s.add(t);for(const u of[-.78,0,.78])B(s,th.woodD,.07,1.12,.05,u,.78,-.05);for(const y of[.3,.78,1.26])B(s,th.woodD,1.7,.06,.06,0,y,-.06)}
  Rod(g,th.woodD,[-1.46,.8,-1.46],[-1.46,4.5,-1.46],.035);Sp(g,th.steel,.05,.09,.05,-1.46,4.56,-1.46);o.flag=new THREE.Mesh(geo('plane'),th.flag);o.flag.scale.set(1,.8,1);o.flag.position.set(-.94,4.05,-1.46);g.add(o.flag);
  o.drum=Pv(g,1.02,.8,-1.02);Cy(o.drum,th.red,.3,.34,0,.52,0);Cy(o.drum,th.wrap,.285,.03,0,.7,0);for(const y of[.4,.64])Tc(o.drum,th.woodD,.305,.305,.03,0,y,0);for(const[x,z]of[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]])Rod(o.drum,th.woodD,[x*1.3,0,z*1.3],[x,.4,z],.03);return o}
-function spears3(o,th){const sig=at('F').filter(p=>p.ch=='槍').length+'|'+at('A').filter(p=>p.ch=='槍').length;if(sig==o.sig)return;o.sig=sig;if(o.sp)o.g.remove(o.sp);const g=o.sp=Pv(o.g);
- for(const[k,side]of[['F','F'],['A','B']])at(k).filter(p=>p.ch=='槍').forEach((p,i)=>{for(const e of[-.16,.16]){const u=(i?.62:-.62)+e,a=loc(side,u,1.5,1.25),b=loc(side,u*.9,1.9,side=='F'?6.2:4.8);Spear(g,th,a,b,1.3)}});bakeL(g)}
+function spears3(o,th){const sig=at('F').filter(p=>p.ch=='槍').length+'|'+at('A').filter(p=>p.ch=='槍').length;if(sig==o.sig)return;o.sig=sig;if(o.sp)o.g.remove(o.sp);const g=o.sp=Pv(o.g);o.tas=[];
+ for(const[k,side]of[['F','F'],['A','B']])at(k).filter(p=>p.ch=='槍').forEach((p,i)=>{for(const e of[-.16,.16]){const u=(i?.62:-.62)+e,a=loc(side,u,1.5,1.25),b=loc(side,u*.9,1.9,side=='F'?6.2:4.8);Spear(g,th,a,b,1.55,null,o.tas)}});bakeL(g)}
+function tassW(o){for(const w of o.tas||[]){w.g.rotation.x=.12+Math.sin(t*2.4+w.ph)*.2+Math.sin(t*5.1+w.ph*2.3)*.06;w.g.rotation.z=Math.sin(t*1.8+w.ph)*.16}}
 /* 卷一：車圍成的營 */
 function wagon3(th){const g=new THREE.Group();B(g,th.plank,1.6,.1,3.3,0,.8,0);
  for(const s of[-1,1]){B(g,th.plank,.05,.5,3.3,s*.78,1.1,0);B(g,th.woodD,.08,.06,3.36,s*.78,1.36,0);B(g,th.woodD,.08,.07,3.36,s*.78,1.8,0);for(let i=0;i<9;i++)B(g,th.wood,.045,.4,.045,s*.78,1.58,(i-4)*.4)}
@@ -234,7 +262,8 @@ function build3(){const T=THREE,go=F.gold,th=T3.cur=theme3(go),s=th.s,sc=T3.scen
  T3.pm.uniforms.c0.value.set(s.dust[0]);T3.pm.uniforms.c1.value.set(s.dust[1]);T3.pm.uniforms.c2.value.set(mixC(s.dust[0],s.dust[1],.5));T3.pts=new T.Points(pg,T3.pm);T3.pts.frustumCulled=false;T3.pts.renderOrder=5;root.add(T3.pts);
  // 手上的弩
  if(T3.hand)T3.cam.remove(T3.hand);const h=T3.hand=new T.Group();T3.cam.add(h);const w=Pv(h);w.rotation.y=Math.PI;const hm=th.hand,x=T3.hx=xbow3(hm);w.add(x);
- Tc(x,hm.sleeve,.05,.07,.5,-.2,-.09,.02,1.2,1,-.75);Sp(x,hm.skin,.05,.04,.06,-.03,-.045,.17);Tc(x,hm.sleeve,.05,.07,.5,.16,-.1,-.5,1.75,1,.45);Sp(x,hm.skin,.05,.045,.06,.03,-.04,-.26);T3.t=t}
+ Tc(x,hm.sleeve,.05,.07,.5,-.2,-.09,.02,1.2,1,-.75);Sp(x,hm.skin,.05,.04,.06,-.03,-.045,.17);Tc(x,hm.sleeve,.05,.07,.5,.16,-.1,-.5,1.75,1,.45);Sp(x,hm.skin,.05,.045,.06,.03,-.04,-.26);Tc(x,hm.wrap,.056,.06,.05,-.075,-.062,.115,1.2,1,-.75);Tc(x,hm.wrap,.056,.06,.05,.062,-.058,-.3,1.75,1,.45);
+ for(let i=0;i<4;i++)Sq(x,hm.skin,.013,.024,.012,.034,-.004,.128+i*.026);Sq(x,hm.skin,.014,.013,.032,-.04,.012,.165);Sq(x,hm.skin,.012,.012,.03,.014,-.064,-.15);T3.t=t}
 function puff(x,y,z,n,o={}){for(let i=0;i<n;i++){if(T3.P.length>680)T3.P.shift();const l=rnd(.5,1.1)*(o.life||1);T3.P.push({x:x+rnd(-.3,.3),y:y+rnd(0,.3),z:z+rnd(-.3,.3),vx:rnd(-1,1)*(o.v||1)+(o.vx||0),vy:rnd(.3,1.6)*(o.up||1),vz:rnd(-1,1)*(o.v||1)+(o.vz||0),life:l,max:l,s:rnd(.5,1.1)*(o.s||1),c:o.c?1:rnd(.02,.9),g:o.g||0,a:o.a||.4})}}
 /* 每一格 */
 function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight,M=T.M,Q=T.Q,V=T.V,Sc=T.S;T.fr++;const dt=clamp(t-T.t,0,.1);T.t=t;EYE=CLIP?CLIP.eye:go?3.7:W<720?2.5:2.3;
@@ -271,7 +300,7 @@ function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight
   // 自己的車
   const C=T.cart,fe=at('R').length>0;C.g.position.set(rnd(-.02,.02)*sk,0,0);C.wh[0].rotation.x=C.wh[1].rotation.x=-wheelA;C.can.visible=fe;C.post.forEach(p=>{p.scale.y=fe?2.6:.95;p.position.y=fe?2.07:1.25});
   for(const s in C.wall){const w=F.side[s],G=C.wall[s];G.visible=!!w;if(w&&G.hp!==w.hp){G.hp=w.hp;[5,1,8,3,10,0,6,2,9,4,7].forEach((i,j)=>G.bal[i].visible=j<11*w.hp/4);G.board.rotation.z=w.hp<=2?.04:0;G.board.position.y=w.hp<=1?.97:1.03}}
-  spears3(C,th);{const mv=v>.05&&!F.run,k=mv?Math.floor(t*3.2)%2:0;T.mates[0].visible=!k;T.mates[1].visible=!!k}C.drum.visible=at('B').some(p=>p.ch=='鼓');const dk=1+F.drumA*.12;C.drum.scale.set(dk,1-F.drumA*.06,dk);C.flag.rotation.y=Math.sin(t*1.7)*.2;
+  spears3(C,th);tassW(C);{const mv=v>.05&&!F.run,k=mv?Math.floor(t*3.2)%2:0;T.mates[0].visible=!k;T.mates[1].visible=!!k}C.drum.visible=at('B').some(p=>p.ch=='鼓');const dk=1+F.drumA*.12;C.drum.scale.set(dk,1-F.drumA*.06,dk);C.flag.rotation.y=Math.sin(t*1.7)*.2;
   if(C.stn!=F.stuck.length){C.stn=F.stuck.length;if(C.st)C.g.remove(C.st);C.st=Pv(C.g);for(const k of F.stuck){const a=arrow3(th);const p=fe&&k.h>.9?loc(k.s,k.u,3.25,2):loc(k.s,k.u,1+(k.h-.6)*1.1,1.75);a.position.set(...p);a.rotation.set(.25,DIR[k.s]+Math.PI+k.u*.3,0);C.st.add(a)}}}
  else T.camp.flag.rotation.y=Math.sin(t*1.7)*.2;
  // 身邊的弩手
@@ -283,5 +312,5 @@ function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight
  const pa=T.pts.geometry.attributes,pp=pa.position.array,ps=pa.ps.array;let pn=0;T.P=T.P.filter(p=>(p.life-=dt)>0);for(const p of T.P){p.vy-=p.g*dt;p.x+=p.vx*dt;p.y=Math.max(.03,p.y+p.vy*dt);p.z+=p.vz*dt;if(!go&&!F.run)p.z-=v*5.5*dt;const u=p.life/p.max;pp[pn*3]=p.x;pp[pn*3+1]=p.y;pp[pn*3+2]=p.z;ps[pn*3]=p.s*(p.c>=1?1:2-u*1.25);ps[pn*3+1]=p.a*(p.c>=1?Math.min(1,u*2.5):Math.min(1,u*1.7)*Math.min(1,(1-u)*7));ps[pn*3+2]=p.c;pn++}
  pa.position.needsUpdate=pa.ps.needsUpdate=true;T.pts.geometry.setDrawRange(0,pn);T.pm.uniforms.k.value=f*S*D3;
  // 手上的弩
- const hd=T.hand,q0=F.q[0];hd.visible=F.q.length>0&&!F.robe&&!F.run&&!CLIP;if(hd.visible){F.kick=Math.max(0,(F.kick||0)-dt*3);const k=F.kick,low=go?clamp(q0/.5,0,1)*.4:clamp(q0/1.6,0,1),a=.98,b=.42,ya=-(H*(.775+low*.2)-hz)/f*a,yb=-(H*(1.03+low*.15)-hz)/f*b;hd.position.set(0,(ya+yb)/2+k*.03,-(a+b)/2+k*.08);V.set(0,ya-yb+k*.06,-(a-b)).normalize();hd.quaternion.setFromUnitVectors(Sc.set(0,0,-1),V);T.hx.set(q0<=0?1:0)}
+ const hd=T.hand,q0=F.q[0];hd.visible=F.q.length>0&&!F.robe&&!F.run&&!CLIP;if(hd.visible){F.kick=Math.max(0,(F.kick||0)-dt*3);const k=F.kick,low=go?clamp(q0/.5,0,1)*.4:clamp(q0/1.6,0,1),a=.98,b=.42,ya=-(H*(.745+low*.2)-hz)/f*a,yb=-(H*(1.0+low*.15)-hz)/f*b;hd.position.set(0,(ya+yb)/2+k*.03,-(a+b)/2+k*.08);V.set(0,ya-yb+k*.06,-(a-b)).normalize();hd.quaternion.setFromUnitVectors(Sc.set(0,0,-1),V);T.hx.set(q0<=0?1:0)}
  T.R.render(T.scene,cam)}

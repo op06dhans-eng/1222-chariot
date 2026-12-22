@@ -30,3 +30,4 @@
 
 - three.js r149（MIT License，授權文字見 `src/vendor/three.LICENSE`）。
 - 字型：Noto Serif TC、Yuji Boku、Yuji Syuku（SIL Open Font License），只內嵌用到的字。
+- 車圖：《武經總要》（四庫全書本）的運乾糧車、巷戰車、槍車三頁，公有領域古籍。

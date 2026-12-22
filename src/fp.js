@@ -84,11 +84,11 @@ function script(dt){const E=(a,f)=>{if(tp>a&&tp-dt<=a)f()},pi=Math.PI;
   if(stat.f&&tp>stat.f+1.6){res[0]=stat.kill;leaveFP();report('二十四騎，全退',['《武經總要》說，衛青「以武剛車自環為營，縱騎兵出擊，單于於是遁走」。《六韜》算得更乾脆：「一車當十騎」。','不過，《武經總要》自己也承認，車戰久已不行，「世莫得其詳」。宋朝人要用戰車，只能照著書上這幾句話重新想。'],'方震華〈以車抗騎〉頁 5–8',true)}return}
  if(vol==2){E(.5,()=>say('運不合轍牽拽不行',6));E(.7,()=>hint('新車比舊車寬，車輪卡不進路上的轍。有人逃走，就點一下他，叫他回來。'));
   F.rut=(F.rut===undefined?3:F.rut)-dt;if(F.jam>0)F.jam-=dt;
-  if(F.rut<=0){F.rut=rnd(4.4,6.2);F.jam=1.7;shake=.9;hit(120,.35,.5);hit(70,.5,.6);pop('車輪卡進轍裡',1);const c=crew();c.forEach(p=>p.mor-=.1);for(let i=0;i<2&&c.length;i++)pick(c).mor-=.3}
-  E(9,()=>{F.oxOK=1;hint('人拉不動。按左下的「牛」：兵夫賣掉衣物，租牛來拉車。')});E(30,()=>say('終日方進五七里',6));
+  if(F.rut<=0){F.rut=rnd(4.4,6.2);F.jam=1.7;shake=.9;hit(120,.35,.5);hit(70,.5,.6);pop('車輪對不上舊轍',1);const c=crew();c.forEach(p=>p.mor-=.1);for(let i=0;i<2&&c.length;i++)pick(c).mor-=.3}
+  E(7,()=>{F.oxOK=1;hint('人拉不動。按左下的「牛」：兵夫賣掉衣物，租牛來拉車。')});E(24,()=>say('終日方進五七里',6));
   if(tp>V.day||(!crew().length&&!parts.some(p=>p.state=='run'&&p.will>=0)&&!drag)){stat.stop=(stat.stop||0)+dt;if(stat.stop>1.4){leaveFP();endMarch()}}return}
- if(vol==1){E(.5,()=>say('少蒙雨雪則跬步不進',6));[[5,[.1,-.2]],[14,[0,.9,-.9]],[24,[.3,pi,-1.4]],[34,[0,.8,-.8,pi,2.4]]].forEach(([a,l])=>E(a,()=>wave(l)));
-  E(.6,()=>hint(F.q.length?'守住推車的人。點一下騎兵就射箭，左右滑動轉頭。':'沒有「弩」，射不了箭。只能靠「箱」和「槍」。'));E(23.5,()=>hint('後面也有！按「回頭」看看。'));E(12,()=>{if(at('B').some(p=>p.ch=='鼓'))hint('敲「鼓」：推車的人不怕，車也快一點。')});
+ if(vol==1){E(.5,()=>say('少蒙雨雪則跬步不進',6));[[4.5,[.1,-.25]],[11,[0,1.3,-1.3]],[18,[.4,pi,-1.5]],[26,[0,1.57,-1.57,pi]],[35,[.3,-.7,2.3,-2.4,pi]]].forEach(([a,l])=>E(a,()=>wave(l)));
+  E(.6,()=>hint(F.q.length?'守住推車的人。點一下騎兵就射箭，左右滑動轉頭。':'沒有「弩」，射不了箭。只能靠「箱」和「槍」。'));E(17.5,()=>hint('後面也有！按「回頭」看看。'));E(8,()=>{if(at('B').some(p=>p.ch=='鼓'))hint('敲「鼓」：推車的人不怕，車也快一點。')});E(25.5,()=>hint('四面都有騎兵！前後左右都要顧。'));
   if(tp>V.day||(!crew().length&&!parts.some(p=>p.state=='run'&&p.will>=0)&&!drag)){stat.stop=(stat.stop||0)+dt;if(stat.stop>1.4){leaveFP();endMarch()}}return}
  if(vol==3){E(.5,()=>say('至衛南之北逢見金人伏兵',6));E(.6,()=>{for(let i=0;i<5;i++)F.foes.push({x:(i-2)*3.6,z:52+i*2,st:'hold',i,v:rnd(9,11),ph:rnd(6),s:2.8,sw:(i-2)*.5,shot:false})});E(1.5,()=>hint(F.q.length?'點一下騎兵，就射箭。':''));
   E(7.5,()=>{say('接戰金人佯敗',5);F.foes.forEach(f=>f.st='retreat')});E(11,()=>{say('澤追至南華',5);hint('金人退了，車隊追了上去。')});
