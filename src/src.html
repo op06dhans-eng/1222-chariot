@@ -156,10 +156,10 @@ function backdrop(){sd=5;hills=[0,1].map(k=>{const c=mk(300,120),x=c.getContext(
 /* ---------- 流程 ---------- */
 function say(s,life=5.5,col='b'){texts=[];texts.push({s,life,max:life,col})}
 function hint(s){$('hint').hidden=!s;$('hint').textContent=s||''}
-function start(i){F=null;$('turn').hidden=true;vol=i;V=VOL[i];ph='build';cols=parse(V.cols);parts=[];foes=[];arrows=[];bits=[];texts=[];ruts=[];oxen=[];cam=li=t=tp=v=jolt=0;wash=goldT=0;drag=null;paused=false;stat={kill:0,lost:0,hole:{}};
+function start(i,nc){if(CLIP){CLIP=null;document.body.classList.remove('film');leaveFP()}if(!nc&&CLIPS[i]&&!clipSeen.has(i)){clipSeen.add(i);return clip(i)}F=null;$('turn').hidden=true;vol=i;V=VOL[i];ph='build';cols=parse(V.cols);parts=[];foes=[];arrows=[];bits=[];texts=[];ruts=[];oxen=[];cam=li=t=tp=v=jolt=0;wash=goldT=0;drag=null;paused=false;stat={kill:0,lost:0,hole:{}};
  if(V.mode=='march'){if(V.wheels!==0)[0,1].forEach(k=>place(add('輪'),['W',k]));for(const p of V.pre||[]){const q=add(p[0]);place(q,free(p[0],CX()+(p[1]=='F'?-150:p[0]=='人'?120:-60),GY()-110))}}
  unteach();paperLayer();hint(V.hint);$('bar').hidden=false;$('go').hidden=V.mode!='march';ready();
- const I=INTRO[i];openSheet(`<h2>${['卷一','卷二','卷三','卷四','卷末'][i]}　${V.name}</h2><p class="goal">${I[0]}</p><ul class="how">${I[1].map(([c,x])=>`<li><b>${c}</b><span>${x}</span></li>`).join('')}</ul><div class="act"><button id="ok">開始</button></div>`,i==0);$('ok').onclick=()=>{closeSheet();coachBuild()}}
+ const I=INTRO[i];openSheet(`<h2>${['卷一','卷二','卷三','卷四','卷末'][i]}　${V.name}</h2><p class="goal">${I[0]}</p><ul class="how">${I[1].map(([c,x])=>`<li><b>${c}</b><span>${x}</span></li>`).join('')}</ul><div class="act"><button id="ok">開始</button>${CLIPS[i]&&T3!==false?'<button id="cp" class="alt">再看一次示範</button>':''}</div>`,i==0);$('ok').onclick=()=>{closeSheet();coachBuild()};if($('cp'))$('cp').onclick=()=>clip(i)}
 function coachBuild(){if(ph!='build')return;const T=c=>{for(let i=0;i<cols.length;i++)for(let j=0;j<cols[i].length;j++){const o=cols[i][j];if(o.live&&o.n&&o.ch==c)return[tcol(i),trow(j)]}},S=(k,i)=>()=>[CX()+SLOT[k][i][0],GY()+SLOT[k][i][1]];
  if(vol==0)teach('b0','按住發亮的「車」，拖到虛線圈，放手。',{free:1,path:()=>[T('車'),[RING().x,RING().y-RING().r]],done:()=>parts.some(p=>p.k!==undefined)});
  if(vol==1)teach('b1','按住紅圈的「箱」，拖到車上，放手。',{free:1,path:()=>{const a=T('箱');return a&&[a,S('B',0)()]},done:()=>boxes().length,next:()=>teach('b2','再拖一個「人」到車後，讓他推車。',{free:1,path:()=>{const a=T('人');return a&&[a,S('P',0)()]},done:()=>men().length,next:()=>hint('繼續加字，或按「出發」。拿起一個字會說明用處。')})})}
@@ -183,7 +183,7 @@ function endMarch(){if(ph=='end')return;const n=Math.floor(li);res[vol]=n;const 
 /* ---------- 更新 ---------- */
 const weight=()=>(V.base||4)+on().reduce((a,p)=>a+(WT[p.ch]||0)*(1+p.wet*.8),0);
 const push=()=>men().reduce((a,p)=>a+(p.ch=='牛'?8:2.2),0)*(at('B').some(p=>p.ch=='鼓')?1.12:1);
-function up(dt){if(FILM)return upFilm(dt);if(paused)return;t+=dt;if(coach){if(coach.done()){const n=coach.next;unteach();n&&n()}else if(!coach.free){if(F&&F.turn!==undefined){F.yaw+=wrapA(F.turn-F.yaw)*(1-Math.exp(-9*dt));if(Math.abs(wrapA(F.turn-F.yaw))<.02)F.turn=undefined}if(F)F.in=Math.max(0,F.in-dt*1.3);return}}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*3);
+function up(dt){if(FILM)return upFilm(dt);if(CLIP)return upClip(dt);if(paused)return;t+=dt;if(coach){if(coach.done()){const n=coach.next;unteach();n&&n()}else if(!coach.free){if(F&&F.turn!==undefined){F.yaw+=wrapA(F.turn-F.yaw)*(1-Math.exp(-9*dt));if(Math.abs(wrapA(F.turn-F.yaw))<.02)F.turn=undefined}if(F)F.in=Math.max(0,F.in-dt*1.3);return}}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*3);
  texts.forEach(q=>q.life-=dt);texts=texts.filter(q=>q.life>0);
  bits.forEach(b=>{b.life-=dt;b.vy+=700*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>GY()+4&&V&&V.mode=='march'){b.y=GY()+4;b.vx=b.vy=0}});bits=bits.filter(b=>b.life>0);
  if(ph=='cover')return;if(ph=='fp')return upFP(dt);
@@ -286,14 +286,15 @@ function part(p,k=1){const lv=p.out?clamp(1+Math.floor(p.wet*4.2),0,5):0,st=V.st
  if(p.ch=='輪'&&p.slot){g.lineWidth=5;g.strokeStyle=INK[st];g.beginPath();g.arc(p.x,p.y,39,0,TAU);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,33,0,TAU);g.stroke()}
  const a=p.state=='flee'&&p.will<0?.4:1,roof=p.slot&&p.slot[0]=='R',sp=(p.ch=='槍'||p.ch=='轅');
  if(roof){const w=clamp(p.wet,0,1);g.fillStyle=`rgba(${p.out?'15,19,21':'179,38,27'},.16)`;g.beginPath();g.moveTo(p.x-104,p.y+26);g.lineTo(p.x-76,p.y-24);g.lineTo(p.x+76,p.y-24);g.lineTo(p.x+104,p.y+26);g.fill()}
- if(V.fp&&p.ch=='箱'&&p.slot&&(ph=='build'||ph=='paper')){const i=boxes().indexOf(p);if(i<4)tags.push([p.x+22,p.y-24,'前左右後'[i]])}
+ if(V.fp&&p.ch=='箱'&&p.slot&&(ph=='build'||ph=='paper')){const i=boxes().indexOf(p);if(i<4)tags.push([p.x+16,p.y-27,'前左右後'[i]])}
  G(p.ch,p.x,p.y,z,{st,lv,r:p.r,a,sx:roof?2:1,sy:roof?.78:sp&&p.slot?2.1:1});
  if(p.state=='flee'&&p.will>=0){g.strokeStyle='#d5452f';g.lineWidth=2.5;g.setLineDash([5,5]);g.beginPath();g.arc(p.x,p.y,34,0,TAU);g.stroke();g.setLineDash([])}
  if(V.ruts&&p.ch=='人'&&p.slot&&ph=='out'&&!p.sold)G('衣',p.x+14,p.y-36,24,{st:'w',lv:0})}
 let tags=[];
 function drawMarch(e,gy){tags=[];ruts.forEach(r=>G('轍',r.x,gy-8,46,{st:'b',lv:2,sy:.7}));
  foes.filter(f=>f.x>-120&&f.x<W+120).forEach(f=>{const o=f.x<e+40,a=Math.sin(f.ph);const dir=(f.st=='back'||f.st=='off'||f.st=='feint'&&tp>5)?-f.side:f.side;G('騎',f.x,f.y-Math.abs(a)*12,f.s,{st:o?'b':'p',lv:o?1:0,sk:-dir*(.16+.07*a),r:a*.06*dir})});
- const z={A:0,F:0,P:3,W:1,B:2,R:4};parts.filter(p=>p!==drag?.p).sort((a,b)=>(a.slot?z[a.slot[0]]:5)-(b.slot?z[b.slot[0]]:5)).forEach(p=>part(p));tags.forEach(([x,y,c])=>{g.fillStyle='#b3261b';g.beginPath();g.arc(x,y,12,0,TAU);g.fill();g.fillStyle='#fff';g.font='15px S9';g.textAlign='center';g.textBaseline='middle';g.fillText(c,x,y+1)});
+ const z={A:0,F:0,P:3,W:1,B:2,R:4};parts.filter(p=>p!==drag?.p).sort((a,b)=>(a.slot?z[a.slot[0]]:5)-(b.slot?z[b.slot[0]]:5)).forEach(p=>part(p));tags.forEach(([x,y,c])=>{g.fillStyle='#b3261b';g.beginPath();g.roundRect(x-19,y-11,38,22,11);g.fill();g.fillStyle='#fff';g.font='14px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('擋'+c,x,y+1)});
+ if(ph=='build'&&V.fp){g.fillStyle='#b3261b';g.font='15px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('車前的槍',CX()+SLOT.F[0][0],gy+SLOT.F[0][1]-34);g.fillText('車後的槍',CX()+SLOT.A[0][0],gy+SLOT.A[0][1]-34)}
  if(ph=='build'){const ch=drag&&drag.p.ch;g.setLineDash([4,6]);g.lineWidth=1.6;g.strokeStyle='rgba(179,38,27,.6)';for(const k in SLOT){const pl=PLAN[vol]&&PLAN[vol][k];if(ch&&!kinds(ch).includes(k)||!ch&&!pl&&k!='B'&&k!='W')continue;SLOT[k].forEach((q,i)=>{if(parts.some(p=>p.slot&&p.slot[0]==k&&p.slot[1]==i&&p!==drag?.p))return;const x=CX()+q[0],y=gy+q[1];if(!ch&&!(pl&&pl[i])&&V.fp)return;if(pl&&pl[i])G(pl[i],x,y,k=='F'||k=='A'?40:k=='P'?52:k=='R'?60:54,{st:'r',a:ch==pl[i]?.5:.24,r:k=='F'?-1.62:k=='A'?1.62:0,sx:k=='R'?2:1,sy:k=='R'?.78:k=='F'||k=='A'?2.1:1});g.beginPath();if(k=='W')g.arc(x,y,38,0,TAU);else if(k=='R')g.rect(x-86,y-24,172,48);else if(k=='F'||k=='A')g.rect(x-46,y-19,92,38);else g.rect(x-27,y-27,54,54);g.stroke()})}g.setLineDash([])}
  else if(drag){g.setLineDash([4,6]);g.lineWidth=2;g.strokeStyle='rgba(213,69,47,.9)';for(const k of kinds(drag.p.ch))SLOT[k].forEach((q,i)=>{if(parts.some(p=>p.slot&&p.slot[0]==k&&p.slot[1]==i&&p!==drag.p))return;g.beginPath();g.arc(CX()+q[0],gy+q[1],24,0,TAU);g.stroke()});g.setLineDash([])}
  oxen.forEach(o=>{g.fillStyle='rgba(243,242,234,.8)';g.beginPath();g.arc(o.x,o.y,52,0,TAU);g.fill();G('牛',o.x,o.y-6,70,{st:'b'});g.fillStyle='#b3261b';g.font='17px S9';g.textAlign='center';g.textBaseline='middle';g.fillText(`還要${num(o.need)}衣`,o.x,o.y+38)});
@@ -344,12 +345,12 @@ function drop(){if(!drag)return;const d=drag,p=d.p;drag=null;
  else{p.state='loose';p.vx=rnd(10,50);p.vy=0;p.vr=rnd(-2,2)}
  ready();if(ph=='build'&&V.fp)hint(carNote())}
 let pid=null;
-cv.addEventListener('pointerdown',e=>{if(FILM)return;snd();if(AC&&AC.state=='suspended')AC.resume();if(pid!==null)return;const[x,y]=pos(e);let ok;if(ph=='fp'){if(paused)return;ok=fpDown(x,y);if(ok&&!look)fpMove(x,y)}else{grab(x,y);ok=!!drag}if(ok){pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}}});
+cv.addEventListener('pointerdown',e=>{if(FILM)return;if(CLIP){if(CLIP.T>.5)endClip();return}snd();if(AC&&AC.state=='suspended')AC.resume();if(pid!==null)return;const[x,y]=pos(e);let ok;if(ph=='fp'){if(paused)return;ok=fpDown(x,y);if(ok&&!look)fpMove(x,y)}else{grab(x,y);ok=!!drag}if(ok){pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===pid)(ph=='fp'?fpMove:move)(...pos(e))});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId===pid){pid=null;ph=='fp'?fpUp():drop()}});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.sheet'))e.preventDefault()},{passive:false});
 $('go').onclick=()=>{if(!$('go').disabled)depart()};$('turn').onclick=()=>{if(F&&!F.run)F.turn=wrapA((F.turn===undefined?F.yaw:F.turn)+Math.PI)};
-addEventListener('keydown',e=>{if(FILM){if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();$('fpl').click()}return}if(ph!='fp'||paused)return;if(e.key=='ArrowLeft'||e.key=='ArrowRight')F.turn=wrapA((F.turn??F.yaw)+(e.key=='ArrowLeft'?-.45:.45));if(e.key=='ArrowDown')$('turn').click();if(e.key=='d'||e.key=='D')drum();if(e.key==' '||e.key=='Enter'){e.preventDefault();tap(W/2,HZ())}});
+addEventListener('keydown',e=>{if(CLIP){if(e.key==' '||e.key=='Escape'){e.preventDefault();endClip()}return}if(FILM){if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();$('fpl').click()}return}if(ph!='fp'||paused)return;if(e.key=='ArrowLeft'||e.key=='ArrowRight')F.turn=wrapA((F.turn??F.yaw)+(e.key=='ArrowLeft'?-.45:.45));if(e.key=='ArrowDown')$('turn').click();if(e.key=='d'||e.key=='D')drum();if(e.key==' '||e.key=='Enter'){e.preventDefault();tap(W/2,HZ())}});
 $('bh').onclick=()=>{if(!drag)plain()};
 $('csk').onclick=()=>{if(coach){const n=coach.next;unteach();n&&n()}};
 $('menu').onclick=()=>{if(!drag)toc()};
@@ -358,6 +359,7 @@ $('menu').onclick=()=>{if(!drag)toc()};
 /*R3D*/
 /*FILM*/
 /*BATTLE*/
+/*CLIP*/
 /* ---------- 啟動 ---------- */
 function size(){const w=innerWidth,h=innerHeight;D=Math.min(2,devicePixelRatio||1);S=Math.min(w/540,h/810);W=w/S;H=h/S;cv.width=w*D;cv.height=h*D;if(ph=='cover')cam=EXTRA0();if(TX.mist)paperLayer()}
 const EXTRA0=()=>W*.2-30;
@@ -365,6 +367,6 @@ addEventListener('resize',size);
 let last=0;function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!window.__manual){up(dt);draw()}requestAnimationFrame(loop)}
 async function boot(){const L='墨兵騎輪箱';await Promise.all(['S9','S6','B','Y'].map(f=>document.fonts.load('40px '+f,L).catch(()=>0)));initTex();backdrop();blots();size();
  hint('');const c=$('card');openSheet('');$('sheet').hidden=true;paused=false;const b=document.createElement('button');b.id='st';b.textContent='開卷';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#b3261b;color:#fbf3e2;font:24px/1 S9,serif;padding:14px 44px;border-radius:6px;z-index:6';document.body.append(b);b.onclick=()=>{snd();b.remove();film(0,()=>start(0))};requestAnimationFrame(loop)}
-window.__t={film,plate,endFilm,get FILM(){return FILM},get s(){return{vol,ph,parts,foes,cols,tp,li,res,drag,stat,W,H,S,oxen,cam,edge:edge0()}},start,up,draw,grab,move,drop,depart,tcol,trow,CX,GY,RING,BOWL,free,kinds,SLOT,get F(){return F},get coach(){return coach},P3,fpDown,fpMove,fpUp,drum,shoot,QX,QY,crew,tap,aim,get T3(){return T3}};
+window.__t={film,plate,endFilm,clip,endClip,get CLIP(){return CLIP},start0:start,get FILM(){return FILM},get s(){return{vol,ph,parts,foes,cols,tp,li,res,drag,stat,W,H,S,oxen,cam,edge:edge0()}},start:i=>start(i,1),up,draw,grab,move,drop,depart,tcol,trow,CX,GY,RING,BOWL,free,kinds,SLOT,get F(){return F},get coach(){return coach},P3,fpDown,fpMove,fpUp,drum,shoot,QX,QY,crew,tap,aim,get T3(){return T3}};
 boot();
 }</script></body></html>

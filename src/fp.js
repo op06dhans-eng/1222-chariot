@@ -1,6 +1,6 @@
 /* ---------- 車內第一人稱：全由字構成的戰場 ---------- */
 let F=null,EYE=1.7;
-const HZ=()=>H*(W<720?.41:T3?.38:.44),FL=()=>Math.max(W*.62,H*.52),wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
+const HZ=()=>H*(CLIP?(W<720?.5:.38):W<720?.41:T3?.38:.44),FL=()=>Math.max(W*.62,H*.52),wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 function P3(x,y,z){const X=x-F.cx,Z=z-F.cz,c=Math.cos(F.yaw),s=Math.sin(F.yaw),zz=X*s+Z*c,xx=X*c-Z*s,k=FL()/Math.max(.05,zz);return{x:W/2+xx*k,y:HZ()+F.bob+(EYE-y)*k,z:zz,k}}
 const sector=(x,z)=>{const a=Math.atan2(x,z);return Math.abs(a)<.8?'F':Math.abs(a)>2.35?'B':a>0?'R':'L'};
 function enterFP(gold){F={yaw:0,cx:0,cz:0,bob:0,gold,t:0,g:[],far:[],foes:[],shots:[],arr:[],fr:[],rain:[],blots:[],boost:0,drumCd:0,drumA:0,side:{},in:1,stuck:[],gz:0,kick:0,np:0,bow:[]};EYE=init3()?(gold?3.7:2.5):1.7;ph='fp';tp=0;cam=0;texts=[];drag=null;look=null;
@@ -39,7 +39,7 @@ function upFP(dt){F.t+=dt;tp+=dt;F.in=Math.max(0,F.in-dt*1.3);const run=F.run;
  if(F.turn!==undefined){const d=wrapA(F.turn-F.yaw);F.yaw+=d*(1-Math.exp(-9*dt));if(Math.abs(d)<.02)F.turn=undefined}
  for(const o of F.g){o.z-=sp*dt;if(o.z-F.cz<-36)o.z+=80;if(o.z-F.cz>46)o.z-=80}
  for(const o of F.rain){o.y-=o.v*dt;if(o.y<0){o.y=8;o.x=rnd(-9,9)+F.cx;o.z=rnd(-9,11)+F.cz}}
- F.q=F.q.map(q=>Math.max(0,q-dt));F.blots.forEach(b=>b.life-=dt);F.blots=F.blots.filter(b=>b.life>0);F.pops.forEach(b=>b.life-=dt);F.pops=F.pops.filter(b=>b.life>0);lessons();
+ F.q=F.q.map(q=>Math.max(0,q-dt));F.blots.forEach(b=>b.life-=dt);F.blots=F.blots.filter(b=>b.life>0);F.pops.forEach(b=>b.life-=dt);F.pops=F.pops.filter(b=>b.life>0);CLIP||lessons();
  // 雨
  if(!F.gold&&!run){for(const p of on()){const z={人:.3,輪:.3}[p.ch]||1;p.wet+=dt*V.rain*z/60;if(p.wet>=1&&p.ch!='人'&&p.ch!='輪'){p.slot=null;p.state='gone';hit(500,.4,.3);say(p.ch+'字化了',2.6);if(p.ch=='箱')for(const k in F.side)if(F.side[k]===p)delete F.side[k];if(p.ch=='弩')F.q.pop()}}parts=parts.filter(p=>p.state!='gone')}
  // 推車的人
@@ -63,7 +63,7 @@ function upFP(dt){F.t+=dt;tp+=dt;F.in=Math.max(0,F.in-dt*1.3);const run=F.run;
  for(const q of F.fr){q.life-=dt;q.vy-=13*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt-(sp*dt);q.r+=q.vr*dt;if(q.y<.05){q.y=.05;q.vy=0;q.vx*=.8;q.vz*=.8;q.vr=0}}F.fr=F.fr.filter(q=>q.life>0);
  if(F.foes.length){const d=Math.min(...F.foes.map(f=>Math.hypot(f.x,f.z)));if(rnd()<dt*13)hit(rnd(80,150),.07,clamp(.5-d/80,.04,.45));if(T3&&d<13&&!F.run)shake=Math.max(shake,(1-d/13)*.3)}
  if(rainG)rainG.gain.value=mute?0:lerp(rainG.gain.value,F.gold?0:.06*V.rain,.05);
- script(dt)}
+ CLIP||script(dt)}
 const VH=()=>Math.atan(W/2/FL())*.85;
 function lessons(){if(coach||F.robe||F.run||F.in>0)return;const D=f=>Math.hypot(f.x,f.z),A=f=>Math.atan2(f.x,f.z),go=F.foes.filter(f=>f.st=='go');
  const near=go.filter(f=>D(f)<27).sort((a,b)=>D(a)-D(b))[0];
@@ -124,7 +124,7 @@ function fxFP(away){const go=F.gold;
  if(vol==1){g.fillStyle=`rgba(14,18,22,${clamp(tp/V.day,0,1)*.36})`;g.fillRect(-9,-9,W+18,H+18)}
  for(const b of F.blots){g.globalAlpha=clamp(b.life*.7,0,.88);const s=b.r/44;g.drawImage(BL[b.k%3],b.x-80*s,b.y-80*s,160*s,260*s)}g.globalAlpha=1;
  hud3()}
-function drawFP(){if(!T3)return drawFP2();draw3();g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore();
+function drawFP(){if(!T3)return drawFP2();draw3();g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.restore();if(CLIP)return clipHud();
  // 疊在立體畫面上的記號
  if(!F.gold)for(const p of parts){if(p.ch!='人')continue;if(p.slot&&p.mor<.35){const q=P3(p.fx,2,p.fz);if(q.z>.8){g.fillStyle='#b3261b';g.font='22px S9';g.textAlign='center';g.fillText('怕',q.x,q.y)}}
   else if(p.state=='run'){const q=P3(p.rx,.9,p.rz);if(q.z>.8&&p.will>=0&&q.x>-40&&q.x<W+40){p.sx=q.x;p.sy=q.y;g.strokeStyle='#ff5a3c';g.lineWidth=3.5;g.setLineDash([7,6]);g.beginPath();g.arc(p.sx,p.sy,Math.max(30,q.k*1.05),0,TAU);g.stroke();g.setLineDash([])}else p.sx=undefined}}
