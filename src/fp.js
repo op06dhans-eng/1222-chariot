@@ -1,6 +1,6 @@
 /* ---------- 車內第一人稱：全由字構成的戰場 ---------- */
 let F=null,EYE=1.7;
-const HZ=()=>H*(CLIP?(W<720?.5:.38):W<720?.41:T3?.38:.44),FL=()=>Math.max(W*.62,H*.52),wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
+const HZ=()=>H*(CLIP?CLIP.hz:W<720?.41:T3?.38:.44),FL=()=>Math.max(W*.62,H*.52),wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 function P3(x,y,z){const X=x-F.cx,Z=z-F.cz,c=Math.cos(F.yaw),s=Math.sin(F.yaw),zz=X*s+Z*c,xx=X*c-Z*s,k=FL()/Math.max(.05,zz);return{x:W/2+xx*k,y:HZ()+F.bob+(EYE-y)*k,z:zz,k}}
 const sector=(x,z)=>{const a=Math.atan2(x,z);return Math.abs(a)<.8?'F':Math.abs(a)>2.35?'B':a>0?'R':'L'};
 function enterFP(gold){F={ox:[],yaw:0,cx:0,cz:0,bob:0,gold,t:0,g:[],far:[],foes:[],shots:[],arr:[],fr:[],rain:[],blots:[],boost:0,drumCd:0,drumA:0,side:{},in:1,stuck:[],gz:0,kick:0,np:0,bow:[]};EYE=init3()?(gold?3.7:2.5):1.7;ph='fp';tp=0;cam=0;texts=[];drag=null;look=null;
@@ -52,9 +52,9 @@ function upFP(dt){F.t+=dt;tp+=dt;F.in=Math.max(0,F.in-dt*1.3);const run=F.run;
  for(const f of F.foes){f.ph+=dt*11;if(T3&&!F.gold)for(const[mx,mz]of MATES){const ex=f.x-mx,ez=f.z-mz,ed=Math.hypot(ex,ez);if(ed<5.2&&ed>.01){f.x=mx+ex/ed*5.2;f.z=mz+ez/ed*5.2}}const d=Math.hypot(f.x,f.z),a=Math.atan2(f.x,f.z);
   if(f.st=='go'){const w=a+Math.PI+f.sw*.35*Math.sin(f.ph*.12)*clamp((d-6)/12,0,1);f.x+=Math.sin(w)*f.v*dt;f.z+=Math.cos(w)*f.v*dt;
    if(f.shot&&d<27&&d>12&&!F.gold){f.shot=false;F.arr.push({x:f.x,y:2,z:f.z,v:19,s:sector(f.x,f.z)})}
-   if(T3&&!F.gold&&!F.robe&&d<7.3){const s=sector(f.x,f.z),sp=s=='F'||s=='B'&&d<5.9?at(s=='F'?'F':'A').filter(p=>p.ch=='槍'):[];if(sp.length){sp[0].hp--;burst(f);pop('槍刺中了');shake=.7;if(sp[0].hp<=0){sp[0].slot=null;sp[0].state='gone';say('槍折了',2.2)}continue}}
-   if(d<(F.gold?(T3?RG+2:4.7):F.robe?7:3.5)){if(F.gold){burst(f);pop('車擋住了');shake=.5;continue}if(F.robe){f.st='ring';F.nr=(F.nr||0)+1;const w=F.nr*2.4;f.x=lerp(f.x,Math.sin(w)*8,1);f.z=Math.cos(w)*8;continue}
-    const s=sector(f.x,f.z),sp=at(s=='F'?'F':s=='B'?'A':'-').filter(p=>p.ch=='槍');if(sp.length){sp[0].hp--;burst(f);pop('槍刺中了');shake=.7;if(sp[0].hp<=0){sp[0].slot=null;sp[0].state='gone';say('槍折了',2.2)}}
+   if(T3&&!F.gold&&!F.robe&&d<7.3){const s=sector(f.x,f.z),sp=s=='F'||s=='B'&&d<5.9?at(s=='F'?'F':'A').filter(p=>p.ch=='槍'):[];if(sp.length){sp[0].hp--;f.rear=1;burst(f);pop('槍刺中了');shake=.7;if(sp[0].hp<=0){sp[0].slot=null;sp[0].state='gone';say('槍折了',2.2)}continue}}
+   if(d<(F.gold?(T3?RG+2:4.7):F.robe?7:3.5)){if(F.gold){f.rear=1;burst(f);pop('車擋住了');shake=.5;continue}if(F.robe){f.st='ring';F.nr=(F.nr||0)+1;const w=F.nr*2.4;f.x=lerp(f.x,Math.sin(w)*8,1);f.z=Math.cos(w)*8;continue}
+    const s=sector(f.x,f.z),sp=at(s=='F'?'F':s=='B'?'A':'-').filter(p=>p.ch=='槍');if(sp.length){sp[0].hp--;f.rear=1;burst(f);pop('槍刺中了');shake=.7;if(sp[0].hp<=0){sp[0].slot=null;sp[0].state='gone';say('槍折了',2.2)}}
     else{hurt(s,f);f.st='away';f.va=a+pick([-1,1])*rnd(.5,1);f.cd=rnd(2,3)}}}
   else if(f.st=='away'){f.x+=Math.sin(f.va)*f.v*dt;f.z+=Math.cos(f.va)*f.v*dt;f.cd-=dt;if(f.cd<=0){f.st='go';f.shot=rnd()<.4}}
   else if(f.st=='hold'){const tz=22+f.i*2;f.z+=(tz-f.z)*dt*.8}

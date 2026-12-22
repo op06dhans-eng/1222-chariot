@@ -102,6 +102,7 @@ function limb(p,m,a,b,r0,r1,fx=1){const o=new THREE.Mesh(geo('tc'+Math.round(cla
 function bakeL(root){const T=THREE,gs=[];root.traverse(o=>{if(!o.isMesh)gs.push(o)});for(const p of gs){const by=new Map();for(const c of p.children)if(c.isMesh&&!c.keep&&c.geometry.attributes.uv&&c.geometry.attributes.normal){if(!by.has(c.material))by.set(c.material,[]);by.get(c.material).push(c)}
   for(const[mat,L]of by){if(L.length<2)continue;let n=0;const G=L.map(c=>{c.updateMatrix();const q=(c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone()).applyMatrix4(c.matrix);n+=q.attributes.position.count;return q}),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let i=0;for(const q of G){P.set(q.attributes.position.array,i*3);N.set(q.attributes.normal.array,i*3);U.set(q.attributes.uv.array,i*2);i+=q.attributes.position.count;q.dispose()}
    const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(P,3));bg.setAttribute('normal',new T.BufferAttribute(N,3));bg.setAttribute('uv',new T.BufferAttribute(U,2));bg.own=1;for(const c of L)p.remove(c);const me=new T.Mesh(bg,mat);me.frustumCulled=false;p.add(me)}}return root}
+const CORPSE=[5,4,2,1];
 function kill3(g){g.traverse(o=>{if(o.geometry&&o.geometry.own)o.geometry.dispose()});if(g.parent)g.parent.remove(g)}
 function man3(th,kind,raw){const g=new THREE.Group(),o={g,kind},sol=kind=='sold',top=sol?th.armorR:th.hempV[(T3.nm=(T3.nm||0)+1)%th.hempV.length],leg=sol?th.armorR:th.hempD,hip=o.hip=Pv(g,0,.88,0);
  for(const s of[-1,1]){const t1=Pv(hip,s*.1,0,0);Tc(t1,leg,.095,.08,.46,0,-.23,0);if(sol){Tc(t1,th.armor,.105,.14,.4,0,-.2,.005,0,1.1);Tc(t1,th.trim,.143,.146,.04,0,-.385,.005,0,1.1);Tc(t1,th.red,.148,.15,.022,0,-.415,.005,0,1.1)}
@@ -253,9 +254,15 @@ function draw3(){const T=T3,go=F.gold,th=T.cur,s=th.s,w=innerWidth,h=innerHeight
   m.g.position.set(q.x,0,q.z);m.g.rotation.y=m.hd;if(m.lance)m.lance.rotation.x=-(.1+.6*clamp((Math.hypot(q.x,q.z)-9)/9,0,1))+Math.sin(q.ph)*.03;m.g.scale.setScalar(q.s/2.5);gallop(m,q.ph,q.st=='hold'?0:1);m.seen=T.fr;
   if(mv>1e-4&&!coach){const bx=q.x-Math.sin(m.hd)*.9,bz=q.z-Math.cos(m.hd)*.9;if(rnd()<dt*26*QDK[QL])puff(bx,.12,bz,1,{s:2.5*q.s/2.6,up:.5,a:go?.42:.62,life:1.6,v:.6,vx:-Math.sin(m.hd)*1.6,vz:-Math.cos(m.hd)*1.6});if(rnd()<dt*10*QDK[QL])puff(bx,.05,bz,1,{c:1,s:.2,v:1.7,up:2.3,g:9,a:.6,life:.5})}}
  for(const m of T.riders){if(m.seen==T.fr)continue;if(m.fall===undefined){kill3(m.g);T.riders.delete(m);continue}
-  if(m.fall==0){puff(m.g.position.x,.8,m.g.position.z,16,{c:1,s:1.5,v:3,up:2.4,g:7,a:.85});puff(m.g.position.x,.2,m.g.position.z,8,{s:2.6,v:1.5,a:.4,life:1.6});m.rv=rnd()<.5?1:-1}
-  m.fall+=dt;const u=m.fall,e=Math.min(1,u/.55);m.g.rotation.z=m.rv*e*e*1.5;m.b.rotation.x=.5*Math.sin(Math.min(1,u/.3)*Math.PI);m.g.position.x+=Math.sin(m.hd)*dt*5*(1-e);m.g.position.z+=Math.cos(m.hd)*dt*5*(1-e);gallop(m,m.f.ph+u*14,1-e);
-  m.r.position.z-=dt*2.2*(1-e);m.r.position.y+=dt*(2.5-u*9);m.r.rotation.x-=dt*5*(1-e);if(u>1.1)m.g.position.y-=dt*2.2;if(u>2.2){kill3(m.g);T.riders.delete(m)}}
+  if(m.fall==0){puff(m.g.position.x,.8,m.g.position.z,16,{c:1,s:1.5,v:3,up:2.4,g:7,a:.85});puff(m.g.position.x,.2,m.g.position.z,8,{s:2.6,v:1.5,a:.4,life:1.6});m.rv=rnd()<.5?1:-1;m.rr=m.f.rear?.5:0}
+  m.fall+=dt;
+  /* 被槍或車擋住的馬先人立，再倒下；倒下的人馬留在地上一陣子（同時最多 CORPSE[QL] 具），車往前走時跟著地面往後退 */
+  if(m.fall<m.rr){const k=Math.sin(m.fall/m.rr*Math.PI);m.b.rotation.x=-.72*k;m.b.position.y=.62*k;gallop(m,m.f.ph+m.fall*9,.55);if(m.lance)m.lance.rotation.x=-.9*k;continue}
+  const u=m.fall-m.rr,e=Math.min(1,u/.55);m.b.position.y=0;
+  if(u>.8){if(!go&&!F.run)m.g.position.z-=v*5.5*dt;if(!m.lie){m.lie=1;let n=0;for(const o of T.riders)if(o.lie&&!o.sink)n++;if(n>CORPSE[QL])for(const o of T.riders)if(o.lie&&!o.sink&&o!==m){o.sink=1;break}}if(u>13||m.g.position.z<-45||!go&&Math.abs(m.g.position.x)<2.7&&Math.abs(m.g.position.z)<7)m.sink=1;if(m.sink){m.g.position.y-=dt*1.1;if(m.g.position.y<-1.6){kill3(m.g);T.riders.delete(m)}}continue}
+  if(!go&&Math.abs(m.g.position.x)<3.7)m.g.position.x+=(m.g.position.x<0?-1:1)*dt*6.5;/* 往車行路線的外側倒，車才不會從牠身上壓過去 */
+  m.g.rotation.z=m.rv*e*e*1.5;m.b.rotation.x=.5*Math.sin(Math.min(1,u/.3)*Math.PI);m.g.position.x+=Math.sin(m.hd)*dt*5*(1-e);m.g.position.z+=Math.cos(m.hd)*dt*5*(1-e);gallop(m,m.f.ph+u*14,1-e);
+  m.r.position.z-=dt*2.2*(1-e);m.r.position.y+=dt*(2.5-u*9);m.r.rotation.x-=dt*5*(1-e)}
  // 推車拉車的人
  if(!go){for(const p of parts){if(p.ch!='人')continue;const run=p.state=='run';if(!p.slot&&!run)continue;let m=p.m3;if(!m||m.th!==th){m=p.m3=man3(th,'crew');m.th=th;m.p=p;T.root.add(m.g);T.men.add(m)}m.seen=T.fr;
    if(run){m.g.position.set(p.rx,0,p.rz);m.g.rotation.set(0,p.va,0);pose(m,'run',t*12+p.ph)}else{const sc=p.mor<.35;m.g.position.set(p.fx,0,p.fz);m.g.rotation.set(0,sc?Math.sin(t*3+p.ph)*.5:0,sc?Math.sin(t*31+p.ph)*.03:0);pose(m,'push',t*6+p.ph,v>.05?1:0);if(sc)m.hd.rotation.y=Math.sin(t*2.3+p.ph)*1.1;else m.hd.rotation.y=0}}

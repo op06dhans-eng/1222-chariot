@@ -1,34 +1,65 @@
-/* ---------- 每卷約六秒的示範：用立體場景把這一卷的標準配置演一次（前半看車，後半看交戰） ----------
+/* ---------- 每卷約十秒的示範：用立體場景把這一卷的標準配置演一次 ----------
+   構圖比照使用者提供的參考影片：開頭一張卷名字卡，鏡頭在車外斜上方，講到哪個部件就用金色發光虛線圈起來，字幕是幾個字的小方牌，後半看交戰。
    做法是借用正式流程：start(i,1) 之後替玩家把字擺好、直接 enterFP()，鏡頭移到車外，劇本改由這裡排；演完再 start(i,1) 全部重來。 */
 let CLIP=null;const clipSeen=new Set;
-const cfo=(a,d,o={})=>spawnF(a,d,{v:9.3,sw:0,shot:false,...o}),cut=()=>{F.in=.5},cshoot=k=>{const f=F.foes.filter(f=>!f.dead&&f.st=='go').sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[k||0];if(f)shoot(1,0,0,f)},cflee=()=>{const c=crew();if(c.length)runaway(c[c.length-1])};
-/* cam：[開始,結束,[x,z,眼高] 起點,[x,z,眼高] 終點,[看向 x,z]]；ev：[秒,動作] */
+const cfo=(a,d,o={})=>spawnF(a,d,{v:9.3,sw:0,shot:false,...o}),cut=()=>{F.in=.5},cshoot=k=>{const f=F.foes.filter(f=>!f.dead&&f.st=='go').sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[k||0];if(f)shoot(1,0,0,f)},cflee=()=>{const c=crew();if(c.length)runaway(c[c.length-1])},
+ cjam=()=>{F.jam=2;shake=.9;hit(120,.35,.5);for(const x of[-1.5,1.5])puff(x,.15,0,7,{s:2.2,v:1.3,a:.5,life:1.3})},cox=()=>{F.oxOK=1;rentOx()},
+ ring=(x,z,r)=>({x,z,r}),box=(x,y,z,w,h)=>({x,y,z,w,h});
+/* cam：[開始,結束,[x,z,眼高] 起點,[x,z,眼高] 終點,[看向 x,z]]；caps：[開始,結束,字幕]；marks：[開始,結束,回傳要圈起來的東西]；ev：[秒,動作] */
 const CLIPS=[
-{caps:['衛青把武剛車圍成一圈，|當作營壘。','匈奴騎兵衝不進車營，|營裡放箭還擊。'],
- cam:[[0,3.1,[17,-15,6.2],[12,-19,6.2],[0,1]],[3.1,6.3,[-19,-12,5.4],[-16,-15,5.4],[0,3]]],
- ev:[[1.9,()=>{cfo(-1.5,33);cfo(-1.85,39);cfo(-.35,40);cfo(.05,44);cfo(.4,48)}],[3.1,cut],[3.6,()=>cshoot(0)],[4.6,()=>cshoot(1)]]},
-{caps:['郭固的戰車：重箱、七槍、牀子弩、|金鼓、毛氈，前拉後推。','騎兵衝來：弩射遠的，槍擋近的，|人躲在車箱後面。'],
- cam:[[0,3.1,[-5.6,8.2,2.3],[-3.6,9.4,2.3],[0,2.4]],[3.1,6.3,[7.6,-7.6,3.5],[9.2,-5.6,3.5],[-1.5,9]]],
- ev:[[1.4,()=>{cfo(-.28,33);cfo(.06,36);cfo(.3,39);cfo(-.1,44)}],[3.1,cut],[3.6,()=>cshoot(0)],[4.9,()=>cshoot(1)]]},
-{caps:['朝廷下令照許彥圭的車樣造車，|新車比常車寬六七寸。','車輪對不上舊轍，拉不動，|兵夫逃亡，車丟在路上。'],
- cam:[[0,3.1,[-6.2,8.8,2.3],[-4.4,10,2.3],[0,2.2]],[3.1,6.3,[6.6,-8.2,3.1],[7.8,-6.4,3.1],[0,2]]],
- ev:[[3.1,cut],[3.5,cflee],[4.2,cflee],[4.9,cflee],[5.5,cflee]]},
-{caps:['宗澤的兵推戰車追擊，|金人佯敗後退。','金人前後夾擊，|推車的人丟下車逃走。'],
- cam:[[0,3.1,[6.8,-9.2,3.4],[5.2,-7.6,3.4],[-1,12]],[3.1,6.3,[-11.5,4,3.3],[-11,2,3.3],[0,.5]]],
- ev:[[0,()=>{for(let i=0;i<5;i++)F.foes.push({x:(i-2)*3.4,z:13+((i*7)%5)*2.4,st:'retreat',i,v:6,ph:i*1.3,s:2.8,sw:(i-2)*.5,shot:false})}],
-  [2,()=>{cfo(-.3,30);cfo(.1,33);cfo(.36,36);cfo(Math.PI-.25,31);cfo(Math.PI+.12,34);cfo(Math.PI+.34,38)}],[3.1,()=>{cut();F.foes.forEach(f=>{if(f.st=='retreat')f.dead=1})}],[4.2,cflee],[5.3,cflee]]}];
-function clip(i,done){const K=CLIPS[i];done=done||(()=>start(i,1));if(!K||!init3()){done();return}
+{ttl:'衛青・武剛車',end:10.4,
+ cam:[[0,5.2,[17,-15,6.6],[12.5,-18.5,6.6],[0,1]],[5.2,10.4,[-19,-12,5.6],[-15.5,-15.5,5.6],[0,3]]],
+ caps:[[1.9,5.2,'武剛車自環為營'],[5.2,7.9,'匈奴騎兵衝不進車營'],[7.9,10.4,'營裡放箭還擊']],
+ marks:[[2.1,5.2,()=>ring(0,0,RG+1.7)]],
+ ev:[[3.5,()=>{cfo(-1.5,33);cfo(-1.85,39);cfo(-.35,40);cfo(.05,44);cfo(.4,48);cfo(-1.2,52)}],[5.2,cut],[7.3,()=>cshoot(1)],[8.2,()=>cshoot(0)],[9.1,()=>cshoot(0)]]},
+{ttl:'郭固・車陣法',end:11.2,
+ cam:[[0,5.7,[-6.6,8.8,3.3],[-4.8,9.8,3.3],[0,2.2]],[5.7,11.2,[8.2,-7.2,3.9],[9.6,-5.2,3.9],[-.8,5.6]]],
+ caps:[[1.9,3.1,'重箱擋箭'],[3.1,4.4,'長槍朝外'],[4.4,5.7,'車上有牀子弩和金鼓'],[5.7,8.6,'槍擋近的，弩射遠的'],[8.6,11.2,'人躲在車箱後面']],
+ marks:[[1.9,3.1,()=>box(0,1.3,0,1.9,.62)],[3.1,4.4,()=>box(0,1.45,5.2,1.6,.75)],[4.4,5.7,()=>box(0,1.98,0,1.5,.5)],[8.8,11.2,()=>ring(0,-.8,3.3)]],
+ ev:[[3.2,()=>{cfo(-.28,33);cfo(.06,36);cfo(.3,39);cfo(-.1,44);cfo(.2,50)}],[5.7,cut],[7.2,()=>cshoot(1)],[8.9,()=>cshoot(0)],[10,()=>cshoot(0)]]},
+{ttl:'許彥圭・車樣',end:10.8,
+ cam:[[0,4.7,[-6.6,9.2,3.1],[-5,10.2,3.1],[0,2.2]],[4.7,10.8,[7,-8.4,3.7],[8.4,-6.2,3.7],[0,2.6]]],
+ caps:[[1.9,4.7,'新車比常車寬六七寸'],[4.7,7.6,'車輪對不上舊轍，拉不動'],[7.6,10.8,'兵夫只好賣衣租牛']],
+ marks:[[2.1,4.7,()=>box(0,1,0,2.1,1)],[5.1,7.6,()=>ring(0,0,2.6)],[8,10.8,()=>F.ox[0]&&box(F.ox[0].fx,.85,F.ox[0].fz,1.5,.85)]],
+ ev:[[4.7,cut],[5.1,cjam],[6.3,cflee],[7.7,cox],[9.6,cjam]]},
+{ttl:'宗澤・推戰車',end:11.2,
+ cam:[[0,5.1,[6.8,-9.2,3.7],[5.2,-7.6,3.7],[-1,12]],[5.1,11.2,[-11.5,4,3.6],[-11,2,3.6],[0,.5]]],
+ caps:[[1.9,3.4,'宗澤的兵推戰車追擊'],[3.4,5.1,'金人佯敗後退'],[5.1,8,'金人回頭，兩頭掩擊'],[8,11.2,'推車的人丟下車逃走']],
+ marks:[[1.9,3.4,()=>ring(0,-.6,3.7)],[3.4,5.1,()=>{const r=F.foes.filter(f=>f.st=='retreat');return r.length&&ring(r.reduce((a,f)=>a+f.x,0)/r.length,r.reduce((a,f)=>a+f.z,0)/r.length,7.5)}],[8.2,11.2,()=>{const p=parts.filter(p=>p.state=='run').sort((a,b)=>Math.hypot(a.rx,a.rz)-Math.hypot(b.rx,b.rz))[0];return p&&box(p.rx,.9,p.rz,.75,1.05)}]],
+ ev:[[0,()=>{for(let i=0;i<5;i++)F.foes.push({x:(i-2)*3.2,z:11+((i*7)%5)*1.8,st:'retreat',i,v:2.6,ph:i*1.3,s:2.8,sw:(i-2)*.25,shot:false})}],
+  [3.7,()=>{cfo(-.3,30);cfo(.1,33);cfo(.36,36);cfo(Math.PI-.25,31);cfo(Math.PI+.12,34);cfo(Math.PI+.34,38)}],[5.1,()=>{cut();F.foes.forEach(f=>{if(f.st=='retreat')f.dead=1})}],[7.3,cflee],[8.1,cflee],[9.2,cflee]]}];
+/* 每卷的示範影片（使用者提供，放在同一個資料夾的 vid/v1.mp4 到 v4.mp4）。檔案不在、格式不支援或五秒內放不出來，就退回下面的立體示範；網址加 ?demo=3d 則一律播立體示範。 */
+let VC=null,vidBad=/[?&]demo=3d/.test(location.search);
+function vclip(i,done){const el=$('vv'),box=$('vc');let over=false;
+ const stop=()=>{over=true;clearTimeout(VC&&VC.to);el.onended=el.onerror=el.ontimeupdate=el.onplaying=null;try{el.pause()}catch(e){}el.removeAttribute('src');try{el.load()}catch(e){}box.hidden=true;document.body.classList.remove('film');VC=null},
+  fail=()=>{if(over)return;stop();vidBad=true;clip(i,done)},fin=()=>{if(over)return;stop();done()};
+ unteach();closeSheet();hint('');document.body.classList.add('film');box.hidden=false;$('vb').style.width='0';$('vl').hidden=false;
+ VC={i,t0:performance.now(),kill:()=>{if(!over)stop()},skip:()=>{if(performance.now()-VC.t0>500)fin()},to:setTimeout(()=>{if(!(el.currentTime>0))fail()},5000)};
+ el.muted=mute;el.onerror=fail;el.onended=fin;el.onplaying=()=>{$('vl').hidden=true};el.ontimeupdate=()=>{$('vb').style.width=(el.currentTime/(el.duration||14)*100)+'%'};el.src='vid/v'+(i+1)+'.'+(window.__vext||'mp4');
+ try{const p=el.play();if(p&&p.catch)p.catch(()=>{if(over)return;el.muted=true;const q=el.play();if(q&&q.catch)q.catch(fail)})}catch(e){fail()}}
+$('vc').onclick=()=>{if(VC)VC.skip()};
+function clip(i,done){const K=CLIPS[i];done=done||(()=>start(i,1));if(K&&!vidBad&&!window.__novid)return vclip(i,done);if(!K||!init3()){done();return}
  start(i,1);closeSheet();hint('');
  if(i==1){const P={B:'箱箱箱弩鼓弩',F:'槍槍',A:'槍槍',R:'氈'};for(const k in P)[...P[k]].forEach((c,j)=>place(add(c),[k,j]));[0,1,2,4,5].forEach(j=>place(add('人'),['P',j]))}
  if(i==2){[0,1].forEach(k=>place(add('輪'),['W',k]));place(add('轅'),['F',0])}
  if(i==3)[1,2,4,5].forEach(j=>place(add('人'),['P',j]));
- CLIP={i,T:0,end:6.3,done,eye:3};document.body.classList.add('film');enterFP(i==0);F.in=.7;camClip()}
+ CLIP={i,T:0,end:K.end,done,eye:3,hz:W<720?.47:.37};document.body.classList.add('film');enterFP(i==0);F.in=.7;camClip()}
 function camClip(){const C=CLIP,K=CLIPS[C.i],c=K.cam.find(c=>C.T<c[1])||K.cam[K.cam.length-1],q=clamp((C.T-c[0])/(c[1]-c[0]),0,1),far=clamp(.806*FL()/(W/2),1,1.42),[lx,lz]=c[4];
  const x=lerp(c[2][0],c[3][0],q),z=lerp(c[2][1],c[3][1],q);F.cx=lx+(x-lx)*far;F.cz=lz+(z-lz)*far;C.eye=lerp(c[2][2],c[3][2],q)*(1+(far-1)*.45);F.yaw=Math.atan2(lx-F.cx,lz-F.cz);F.bob=0;F.turn=undefined}
 function upClip(dt){const C=CLIP,T0=C.T;C.T+=dt;t+=dt;for(const[a,f]of CLIPS[C.i].ev)if(C.T>=a&&T0<=a&&(a>0||T0==0))f();upFP(dt);if(CLIP!==C)return;camClip();if(C.T>=C.end)endClip()}
 function endClip(){const C=CLIP;if(!C)return;CLIP=null;document.body.classList.remove('film');leaveFP();F=null;shake=0;C.done()}
-function clipHud(){const C=CLIP,K=CLIPS[C.i],nar=W<720,s=K.caps[C.T<K.cam[0][1]?0:1],L=nar?s.split('|'):[s.replace('|','')],fs=nar?23:25,bh=nar?132:76,y0=H-bh;
- g.fillStyle='rgba(14,17,18,.8)';g.fillRect(-9,y0,W+18,bh+9);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=fs+'px S6';L.forEach((l,j)=>g.fillText(l,W/2,y0+bh/2+(j-(L.length-1)/2)*fs*1.45));
- const tt=['卷一','卷二','卷三','卷四'][C.i]+'　'+V.name;g.font='20px S9';const tw=g.measureText(tt).width+28;g.fillStyle='rgba(14,17,18,.72)';g.fillRect(12,12,tw,40);g.fillStyle='#fbf3e2';g.textAlign='left';g.fillText(tt,26,33);
- if(!window.__rec){g.font='15px S6';g.textAlign='right';g.fillStyle='rgba(14,17,18,.55)';g.fillRect(W-112,12,100,34);g.fillStyle='#fff';g.fillText('點一下略過',W-22,30);}
- g.fillStyle='#d9a941';g.fillRect(0,y0-3,W*clamp(C.T/C.end,0,1),3)}
+/* 小方牌字幕 */
+function pill(s,x,y,fs,a){if(a<=0)return;g.font=fs+'px S9';let w=g.measureText(s).width;if(w>W-56){fs*=(W-56)/w;g.font=fs+'px S9';w=W-56}w+=fs*1.1;const h=fs*1.66;g.globalAlpha=a;g.fillStyle='rgba(40,33,22,.82)';g.fillRect(x-w/2,y-h/2,w,h);g.strokeStyle='rgba(246,232,196,.5)';g.lineWidth=1.5;g.strokeRect(x-w/2+2.5,y-h/2+2.5,w-5,h-5);g.fillStyle='#fffaf0';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+fs*.05);g.globalAlpha=1}
+/* 金色發光虛線：地上的圈（r）或框住一個部件的方框（w、h），單位都是公尺 */
+function gmark(m,a){const p=P3(m.x,m.y||0,m.z);if(p.z<2)return;let rx,ry;if(m.r){rx=m.r*p.k;ry=p.z>m.r+2?CLIP.eye*FL()*m.r/(p.z*p.z-m.r*m.r):rx*.5}else{rx=m.w*p.k;ry=m.h*p.k}
+ g.save();g.lineCap='round';for(const[lw,col,al]of[[15,'rgba(255,196,70,.2)',1],[8.5,'rgba(255,205,92,.42)',1],[3.4,'#fff1bc',.8+.2*Math.sin(t*7)]]){g.globalAlpha=a*al;g.lineWidth=lw;g.strokeStyle=col;g.setLineDash(lw>10?[]:[17,12]);g.lineDashOffset=-t*36;g.beginPath();
+  if(m.r)g.ellipse(p.x,p.y,rx,ry,0,0,TAU);else{const x=p.x-rx,y=p.y-ry,w=2*rx,h=2*ry,r=Math.min(rx,ry)*.3;g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}g.stroke()}g.restore()}
+function clipHud(){const C=CLIP,K=CLIPS[C.i],nar=W<720,T=C.T,fa=(a,b)=>clamp((T-a)/.3,0,1)*clamp((b-T)/.3,0,1);
+ for(const[a,b,f]of K.marks)if(T>a&&T<b){const m=f();if(m)gmark(m,fa(a,b))}
+ pill(['卷一','卷二','卷三','卷四'][C.i],nar?50:62,nar?38:44,nar?21:27,1);
+ const k=clamp((T-1.45)/.45,0,1),e=k*k*(3-2*k),a0=clamp(T/.35,0,1)*(1-e);
+ if(a0>0){const fs=Math.min(nar?50:70,W*.094);g.font=fs+'px S9';const bw=g.measureText(K.ttl).width+fs*1.5,bh=fs*1.8,y=H*(nar?.4:.45);g.globalAlpha=a0;g.fillStyle='rgba(40,33,22,.66)';g.fillRect(W/2-bw/2,y-bh/2,bw,bh);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.09;g.strokeStyle='rgba(24,18,10,.85)';g.strokeText(K.ttl,W/2,y+fs*.04);g.fillStyle='#fffaf0';g.fillText(K.ttl,W/2,y+fs*.04);g.globalAlpha=1}
+ pill(K.ttl,W/2,nar?92:44,nar?23:30,e);
+ for(const[a,b,s]of K.caps)if(T>a&&T<b)pill(s,W/2,nar?H*.72:H-92,nar?29:42,fa(a,b));
+ if(!window.__rec){g.font='15px S6';g.textAlign='right';g.textBaseline='middle';g.fillStyle='rgba(40,33,22,.6)';g.fillRect(W-112,nar?21:27,100,34);g.fillStyle='#fff';g.fillText('點一下略過',W-22,nar?39:45)}
+ g.fillStyle='#d9a941';g.fillRect(0,H-4,W*clamp(C.T/C.end,0,1),4)}
