@@ -3,7 +3,7 @@ let F=null,EYE=1.7;
 const HZ=()=>H*(CLIP?(W<720?.5:.38):W<720?.41:T3?.38:.44),FL=()=>Math.max(W*.62,H*.52),wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 function P3(x,y,z){const X=x-F.cx,Z=z-F.cz,c=Math.cos(F.yaw),s=Math.sin(F.yaw),zz=X*s+Z*c,xx=X*c-Z*s,k=FL()/Math.max(.05,zz);return{x:W/2+xx*k,y:HZ()+F.bob+(EYE-y)*k,z:zz,k}}
 const sector=(x,z)=>{const a=Math.atan2(x,z);return Math.abs(a)<.8?'F':Math.abs(a)>2.35?'B':a>0?'R':'L'};
-function enterFP(gold){F={yaw:0,cx:0,cz:0,bob:0,gold,t:0,g:[],far:[],foes:[],shots:[],arr:[],fr:[],rain:[],blots:[],boost:0,drumCd:0,drumA:0,side:{},in:1,stuck:[],gz:0,kick:0,np:0,bow:[]};EYE=init3()?(gold?3.7:2.5):1.7;ph='fp';tp=0;cam=0;texts=[];drag=null;look=null;
+function enterFP(gold){F={ox:[],yaw:0,cx:0,cz:0,bob:0,gold,t:0,g:[],far:[],foes:[],shots:[],arr:[],fr:[],rain:[],blots:[],boost:0,drumCd:0,drumA:0,side:{},in:1,stuck:[],gz:0,kick:0,np:0,bow:[]};EYE=init3()?(gold?3.7:2.5):1.7;ph='fp';tp=0;cam=0;texts=[];drag=null;look=null;
  const gc=gold?'沙草沙金草':V.war?'泥草泥石草':'泥水泥草石泥';for(let i=0;i<330;i++)F.g.push({ch:gc[i%gc.length],x:rnd(-26,26),z:rnd(-34,46),s:rnd(.55,1.1),r:rnd(-.3,.3)});
  for(let i=0;i<16;i++)F.g.push({ch:gold?'胡':'木',x:rnd(9,34)*(i%2?1:-1),z:rnd(-34,46),s:gold?0:rnd(3.4,6.2),up:1});if(gold)F.g=F.g.filter(o=>!o.up);
  for(let i=0;i<15;i++)F.far.push({a:i/15*TAU+rnd(-.05,.05),s:[34,25,17][i%3]*rnd(.85,1.1),k:i%3});F.far.sort((a,b)=>a.k-b.k);
@@ -30,11 +30,15 @@ function hurt(s,f){const c=crew();shake=1;
  if(s=='B'&&c.length||(!F.side[s]&&c.length)){c.forEach(p=>p.mor-=.2);const q=c.reduce((a,p)=>p.mor<a.mor?p:a);stat.hole[s]=(stat.hole[s]||0)+1;pop(s=='B'?'後面沒人守，嚇跑一個人':`${SD[s]}邊沒有箱，嚇跑一個人`,1);runaway(q);if(!F.side[s])blot(3);hit(140,.3,.5);return}
  const w=F.side[s];if(w){w.hp--;pop(`${SD[s]}邊的箱擋住了`);hit(120,.25,.55);blot(1,.7);if(w.hp<=0){delete F.side[s];w.slot=null;w.state='gone';for(let i=0;i<14;i++)F.fr.push({im:spr('箱','b',1),sx:24+(i%4)*32,sy:24+(i>>2)*32,x:f.x*.4+rnd(-.8,.8),y:rnd(.4,1.4),z:f.z*.4+rnd(-.8,.8),s:.35,vx:rnd(-3,3),vy:rnd(1,5),vz:rnd(-3,3),r:0,vr:rnd(-7,7),life:1.5});say('箱破了',2.5)}if(T3)puff(f.x*.35,1.4,f.z*.35,10,{c:1,s:.8,v:2.5,up:2,g:8,a:.8})}
  else{blot(4,1.2);c.forEach(p=>p.mor-=.15)}}
-function runaway(p){if(!p||!p.slot)return;p.oldSlot=p.slot;p.slot=null;p.state='run';p.will--;stat.lost++;p.rx=p.fx;p.rz=p.fz;const a=Math.atan2(p.fx||rnd(-.3,.3),p.fz<0?-1:.4)+rnd(-.5,.5);p.va=a;hit(330,.2,.2);if(!stat.sf){stat.sf=1;hint('有人逃走了！點一下他，或敲「鼓」，叫他回來。')}}
+function runaway(p){if(!p||!p.slot)return;p.oldSlot=p.slot;p.slot=null;p.state='run';p.will--;stat.lost++;p.rx=p.fx;p.rz=p.fz;const a=Math.atan2(p.fx||rnd(-.3,.3),p.fz<0?-1:.4)+rnd(-.5,.5);p.va=a;hit(330,.2,.2);if(!stat.sf){stat.sf=1;hint(at('B').some(p=>p.ch=='鼓')?'有人逃走了！點一下他，或敲「鼓」，叫他回來。':'有人逃走了！點一下他，叫他回來。')}}
+/* 卷三：兵夫賣掉衣物，租牛來拉車（兩件衣換一頭牛，最多兩頭） */
+const oxOK=()=>F.ox.length<2&&crew().filter(p=>!p.sold).length>=2;
+function rentOx(){if(vol!=2||!F.oxOK)return;if(F.ox.length>=2){pop('租不到更多牛了',1);return}const c=crew().filter(p=>!p.sold);if(c.length<2){pop('沒有衣物可賣了',1);hit(200,.1,.2);return}
+ c.slice(0,2).forEach(p=>{p.sold=1;p.mor=Math.max(.2,p.mor-.2)});F.ox.push({fx:F.ox.length?-1.8:1.8,fz:5.5,ph:rnd(6)});pop('賣了兩件衣，租來一頭牛');hit(140,.3,.4);bell(330,.5,.1);say('典賣衣物自賃牛具',5)}
 function rejoin(p){const s=free('人',CX()+160,GY());if(!s)return;p.slot=s;p.state='';p.mor=.65;p.x=slotXY(s)[0];p.y=slotXY(s)[1];hit(420,.12,.35)}
 function drum(){if(F.drumCd>0||!at('B').some(p=>p.ch=='鼓'))return;F.drumCd=4.5;F.drumA=1;F.boost=3;hit(85,.5,.9);setTimeout(()=>hit(75,.5,.8),170);crew().forEach(p=>p.mor=Math.min(1,p.mor+.35));const r=parts.find(p=>p.state=='run'&&p.will>=0&&Math.hypot(p.rx,p.rz)<11);if(r)rejoin(r)}
 function upFP(dt){F.t+=dt;tp+=dt;F.in=Math.max(0,F.in-dt*1.3);const run=F.run;
- let sp=0;if(!F.gold&&!run){const wet=on().reduce((a,p)=>a+p.wet,0)/Math.max(1,on().length),r=Math.min(1.1,push()/weight());v=V.k*r*(1-.4*wet)*(F.boost>0?1.35:1);if(V.war&&tp>17||F.robe)v*=.15;li+=v*dt;sp=v*5.5}F.gz+=sp*dt;F.np-=dt;
+ let sp=0;if(!F.gold&&!run){const wet=on().reduce((a,p)=>a+p.wet,0)/Math.max(1,on().length),r=Math.min(1.1,push()/weight());v=V.k*r*(1-.4*wet)*(F.boost>0?1.35:1);if(V.war&&tp>17||F.robe)v*=.15;if(F.jam>0)v=0;li+=v*dt;sp=v*5.5}F.gz+=sp*dt;F.np-=dt;
  F.boost-=dt;F.drumCd-=dt;F.drumA=Math.max(0,F.drumA-dt*2.5);wheelA-=sp*dt*1.4;F.bob=run?Math.abs(Math.sin(t*8))*-16:Math.sin(t*5)*sp*1.1;
  if(F.turn!==undefined){const d=wrapA(F.turn-F.yaw);F.yaw+=d*(1-Math.exp(-9*dt));if(Math.abs(d)<.02)F.turn=undefined}
  for(const o of F.g){o.z-=sp*dt;if(o.z-F.cz<-36)o.z+=80;if(o.z-F.cz>46)o.z-=80}
@@ -73,10 +77,16 @@ function lessons(){if(coach||F.robe||F.run||F.in>0)return;const D=f=>Math.hypot(
  const hid=go.find(f=>D(f)<30&&Math.abs(wrapA(A(f)-F.yaw))>VH());
  if(hid&&seen.has('shoot')||hid&&!F.q.length){const d=wrapA(A(hid)-F.yaw);if(Math.abs(d)>2.1&&!seen.has('back')){teach('back','背後也有騎兵。按「回頭」。',{btn:'turn',done:()=>Math.abs(wrapA(A(hid)-F.yaw))<1.2});return}
   if(Math.abs(d)<=2.1&&!seen.has('look')){teach('look',`${d>0?'右':'左'}邊有騎兵。手指在畫面上往${d>0?'左':'右'}滑，就能轉過去。`,{path:()=>[[W/2+(d>0?130:-130),H*.6],[W/2-(d>0?130:-130),H*.6]],done:()=>Math.abs(wrapA(A(hid)-F.yaw))<VH()});return}}
+ if(vol==2&&F.oxOK&&!F.ox.length&&oxOK()&&teach('ox','人拉不動。按「牛」：兵夫賣掉衣物，租牛來拉車。',{tap:1,path:()=>[[DX(),DY()],[DX(),DY()]],done:()=>F.ox.length>0}))return;
  if(!F.gold&&F.drumCd<=0&&at('B').some(p=>p.ch=='鼓')&&crew().some(p=>p.mor<.7))teach('drum','推車的人害怕了。敲「鼓」，讓他們安心。',{tap:1,path:()=>[[DX(),DY()],[DX(),DY()]],done:()=>F.drumCd>0})}
 function script(dt){const E=(a,f)=>{if(tp>a&&tp-dt<=a)f()},pi=Math.PI;
  if(F.gold){const W8=[[1.2,[0,.3,-.3]],[4.2,[1.2,-1.2,0]],[7.4,[.5,-.5,2.4,-2.4]],[11,[0,1,2,3,-1,-2]],[15.4,[0,.4,-.4,1.4,-1.4,2.2,-2.2,pi]]];W8.forEach(([a,l])=>E(a,()=>wave(l,40)));E(.4,()=>say('一車當十騎',9));if(tp>18&&!F.foes.length&&!stat.f){stat.f=tp;flash=1;bell(262,2.4,.2)}
   if(stat.f&&tp>stat.f+1.6){res[0]=stat.kill;leaveFP();report('二十四騎，全退',['《武經總要》說，衛青「以武剛車自環為營，縱騎兵出擊，單于於是遁走」。《六韜》算得更乾脆：「一車當十騎」。','不過，《武經總要》自己也承認，車戰久已不行，「世莫得其詳」。宋朝人要用戰車，只能照著書上這幾句話重新想。'],'方震華〈以車抗騎〉頁 5–8',true)}return}
+ if(vol==2){E(.5,()=>say('運不合轍牽拽不行',6));E(.7,()=>hint('新車比舊車寬，車輪卡不進路上的轍。有人逃走，就點一下他，叫他回來。'));
+  F.rut=(F.rut===undefined?3:F.rut)-dt;if(F.jam>0)F.jam-=dt;
+  if(F.rut<=0){F.rut=rnd(4.4,6.2);F.jam=1.7;shake=.9;hit(120,.35,.5);hit(70,.5,.6);pop('車輪卡進轍裡',1);const c=crew();c.forEach(p=>p.mor-=.1);for(let i=0;i<2&&c.length;i++)pick(c).mor-=.3}
+  E(9,()=>{F.oxOK=1;hint('人拉不動。按左下的「牛」：兵夫賣掉衣物，租牛來拉車。')});E(30,()=>say('終日方進五七里',6));
+  if(tp>V.day||(!crew().length&&!parts.some(p=>p.state=='run'&&p.will>=0)&&!drag)){stat.stop=(stat.stop||0)+dt;if(stat.stop>1.4){leaveFP();endMarch()}}return}
  if(vol==1){E(.5,()=>say('少蒙雨雪則跬步不進',6));[[5,[.1,-.2]],[14,[0,.9,-.9]],[24,[.3,pi,-1.4]],[34,[0,.8,-.8,pi,2.4]]].forEach(([a,l])=>E(a,()=>wave(l)));
   E(.6,()=>hint(F.q.length?'守住推車的人。點一下騎兵就射箭，左右滑動轉頭。':'沒有「弩」，射不了箭。只能靠「箱」和「槍」。'));E(23.5,()=>hint('後面也有！按「回頭」看看。'));E(12,()=>{if(at('B').some(p=>p.ch=='鼓'))hint('敲「鼓」：推車的人不怕，車也快一點。')});
   if(tp>V.day||(!crew().length&&!parts.some(p=>p.state=='run'&&p.will>=0)&&!drag)){stat.stop=(stat.stop||0)+dt;if(stat.stop>1.4){leaveFP();endMarch()}}return}
@@ -150,12 +160,13 @@ function hud3(){// 羅盤
  let l=0,q=0;for(const f of F.foes)if(f.st=='go'&&Math.hypot(f.x,f.z)<30){const d=wrapA(Math.atan2(f.x,f.z)-F.yaw);if(Math.abs(d)>hv)d>0?q++:l++}
  if(!F.robe)[[l,34,'◀'],[q,W-34,'▶']].forEach(([n,x,s])=>{if(!n)return;g.fillStyle=`rgba(179,38,27,${.7+.3*Math.sin(t*10)})`;g.beginPath();g.arc(x,H*.5,27,0,TAU);g.fill();g.fillStyle='#fff';g.font='26px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('騎',x,H*.5+1)});
  const T=F.gold?num(stat.kill)+'騎':V.war?(stat.hold?num(stat.hold)+'息':''):num(li)+'里';if(T){g.fillStyle='rgba(12,15,17,.5)';g.fillRect(14,20,46,T.length*40+14);[...T].forEach((c,i)=>G(c,37,47+i*40,38,{st:'w'}))}
- if(!F.gold&&!F.robe){const n=crew().length,x0=W/2-86;g.fillStyle='rgba(12,15,17,.6)';g.fillRect(x0,88,172,V.war?32:46);g.fillStyle=n<2?'#ff8a6e':'#fff';g.font='19px S9';g.textAlign='center';g.textBaseline='middle';g.fillText(n?`${num(n)}人推車`:'沒有人推車',W/2,105);if(!V.war){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x0+48,122,114,5);g.fillStyle='#e8b04a';g.fillRect(x0+48,122,114*clamp(1-tp/V.day,0,1),5);g.fillStyle='#fff';g.font='13px S9';g.fillText('天黑',x0+25,125)}}
+ if(!F.gold&&!F.robe){const n=crew().length,x0=W/2-86;g.fillStyle='rgba(12,15,17,.6)';g.fillRect(x0,88,172,V.war?32:46);g.fillStyle=n<2?'#ff8a6e':'#fff';g.font='19px S9';g.textAlign='center';g.textBaseline='middle';g.fillText(F.ox.length?`${num(n)}人、${num(F.ox.length)}牛拉車`:n?`${num(n)}人推車`:'沒有人推車',W/2,105);if(!V.war){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x0+48,122,114,5);g.fillStyle='#e8b04a';g.fillRect(x0+48,122,114*clamp(1-tp/V.day,0,1),5);g.fillStyle='#fff';g.font='13px S9';g.fillText('天黑',x0+25,125)}}
  if(!coach)F.pops.forEach((p,i)=>{g.globalAlpha=clamp(p.life*2,0,1);g.font='25px S9';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(p.s).width+32,y=H*.27+i*50;g.fillStyle=p.bad?'rgba(179,38,27,.94)':'rgba(239,228,200,.95)';g.fillRect(W/2-w/2,y-21,w,42);g.fillStyle=p.bad?'#fff':'#1c1712';g.fillText(p.s,W/2,y+1)});g.globalAlpha=1;
  texts.forEach(q=>{const n=[...q.s],per=W<720?11:12,cl=Math.ceil(n.length/per);const A=clamp((q.max-q.life)*2,0,1)*clamp(q.life*1.4,0,1);g.fillStyle=`rgba(12,15,17,${.55*A})`;g.fillRect(W-22-cl*48,20,cl*48+8,Math.min(n.length,per)*42+18);n.forEach((c,i)=>{const al=clamp((q.max-q.life)*8-i,0,1)*A;if(al>0)G(c,W-42-(i/per|0)*48,50+(i%per)*42,41,{st:F.gold?'g':'w',a:al})})});
  if(F.run)return;
  if(F.robe){G('袍',W/2,H-250,190,{st:'r',a:drag?0:1,r:Math.sin(t*2)*.03});return}
  F.q.forEach((c,i)=>{const x=QX(i),y=QY(),ok=c<=0;g.fillStyle=ok?'rgba(239,228,200,.92)':'rgba(20,24,26,.6)';g.beginPath();g.arc(x,y,21,0,TAU);g.fill();if(!ok){g.strokeStyle='#e8b04a';g.lineWidth=4;g.beginPath();g.arc(x,y,19,-Math.PI/2,-Math.PI/2+TAU*(1-clamp(c/2.1,0,1)));g.stroke()}G('弩',x,y,28,{st:ok?'r':'w',a:ok?1:.5})});
+ if(vol==2&&F.oxOK){const ok=oxOK();g.fillStyle=ok?'rgba(179,38,27,.92)':'rgba(120,110,95,.8)';g.beginPath();g.arc(DX(),DY(),38,0,TAU);g.fill();G('牛',DX(),DY()-1,50,{st:'w',a:ok?1:.5});g.fillStyle='rgba(12,15,17,.62)';g.fillRect(DX()-42,DY()+43,84,24);g.fillStyle='#fff';g.font='15px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('賣衣租牛',DX(),DY()+55)}
  if(!F.gold&&at('B').some(p=>p.ch=='鼓')){const k=1+F.drumA*.25;g.fillStyle=F.drumCd>0?'rgba(120,110,95,.8)':'rgba(179,38,27,.92)';g.beginPath();g.arc(DX(),DY(),38*k,0,TAU);g.fill();G('鼓',DX(),DY(),50*k,{st:'w',a:F.drumCd>0?.5:1});if(F.drumA>0){g.strokeStyle=`rgba(255,240,210,${F.drumA})`;g.lineWidth=4;g.beginPath();g.arc(DX(),DY(),40+(1-F.drumA)*90,0,TAU);g.stroke()}}}
 const edge=()=>{const hv=Math.atan(W/2/FL()),D=f=>Math.hypot(f.x,f.z);let l=null,r=null;for(const f of F.foes)if(f.st=='go'&&D(f)<30){const d=wrapA(Math.atan2(f.x,f.z)-F.yaw);if(Math.abs(d)>hv){if(d>0){if(!r||D(f)<D(r))r=f}else if(!l||D(f)<D(l))l=f}}return[l,r]};
 function aim(x,y){let b=null,bd=1e9;for(const f of F.foes){const p=P3(f.x,f.s*.5,f.z);if(p.z<1.5||p.z>70||p.x<-10||p.x>W+10)continue;const d=Math.hypot(p.x-x,p.y-y)-p.k*f.s*.4+(f.st=='go'?0:f.st=='away'?90:40);if(d<bd){bd=d;b=f}}return b}
@@ -164,7 +175,7 @@ function tap(x,y){const m=parts.find(p=>p.state=='run'&&p.will>=0&&p.sx!==undefi
  if(i<0){hit(900,.04,.1);return}shoot(i,x,y,f)}
 function fpDown(x,y){if(F.run)return false;
  if(F.robe){if(Math.hypot(x-W/2,y-H+250)<130){drag={p:{ch:'袍',x,y,r:0,wet:0,size:150},robe:1};return true}look={x,yaw:F.yaw};return true}
- if(!F.gold&&Math.hypot(x-DX(),y-DY())<52){drum();return false}
+ if(!F.gold&&Math.hypot(x-DX(),y-DY())<52){vol==2?rentOx():drum();return false}
  if(Math.abs(y-H*.5)<46&&(x<76||x>W-76)){const[l,r]=edge(),f=x<76?l:r;if(f){F.turn=Math.atan2(f.x,f.z);hit(700,.05,.15);return false}}
  look={x,x0:x,y0:y,yaw:F.yaw,m:0};F.turn=undefined;return true}
 function fpMove(x,y){if(drag){drag.p.x=x;drag.p.y=y-20;return}if(look){F.yaw=look.yaw-(x-look.x)/FL()*1.5;look.m=Math.max(look.m||0,Math.abs(x-look.x))}}

@@ -81,7 +81,7 @@ function initTex(){TX.cream=tex(300,300,70,[224,208,170],[243,232,205]);TX.blue=
 const VOL=[
 {name:'金字古法',src:'《武經總要》論衛青，方文頁 6',style:'g',mode:'ring',cols:['至漢衛青擊胡','以武剛車*自環為營','縱騎兵出擊','單于於是遁走'],hint:'把發亮的「車」拖下來，圍住「士」。'},
 {name:'郭固車陣法',src:'郭固〈車陣法〉（節錄），方文頁 15',style:'p',mode:'march',fp:1,day:46,k:.6,rain:1,cols:['其車前銳後方上置七槍*4','以為前後二拒','民車之箱*增為重箱*2','箱*置牀子弩*一','車上容五人弓二弩*二','擊金鼓*以為一車進止','其車周回悉覆以氈*','前挽後推十四人*4'],hint:'把紅圈的字拖下來造車。要有「人」來推。'},
-{name:'許彥圭車樣',src:'許彥圭戰車尺寸，方文頁 18 註 31',style:'p',mode:'march',day:46,k:.3,rain:0,ruts:1,base:13,wheels:0,pre:['人','人','人','人','箱','箱','箱'],cols:['每乘','轅*長一丈九尺','輪*2高五尺八寸','底闊四尺二寸'],hint:'朝廷下令照這個尺寸造車。先裝上兩個「輪」和「轅」。'},
+{name:'許彥圭車樣',src:'許彥圭戰車尺寸，方文頁 18 註 31',style:'p',mode:'march',fp:1,day:42,k:.3,rain:0,ruts:1,base:13,wheels:0,pre:['人','人','人F','人F','箱','箱','箱'],cols:['每乘','轅*長一丈九尺','輪*2高五尺八寸','底闊四尺二寸'],hint:'朝廷下令照這個尺寸造車。先裝上兩個「輪」和「轅」。'},
 {name:'推戰車追襲',src:'《三朝北盟會編》，方文頁 21',style:'p',mode:'march',fp:1,day:999,k:.5,rain:.5,war:1,pre:['箱','箱','箱','弩','弩','鼓','槍F','槍F','人'],cols:['壬寅','領兵*4推戰車追襲','欲往入京城下解圍'],hint:'把「兵」拖到車後推車。「槍」可以移到車前或車後。'},
 {name:'墨兵',src:'《三朝北盟會編》，方文頁 21',style:'p',mode:'wash',cols:['遇金人兩頭掩擊','官軍大敗*','戰車大而難運*','推駕之者苦*之','一旦遇倉卒','皆委*而走*'],hint:'一百多年後，你在整理這段舊事。把紅圈的字放進筆洗。'}];
 const GOLD=['如宗澤軍','以戰車當其衝','⋯⋯','皆是制馬良策'];
@@ -100,7 +100,7 @@ const NOTE=['','「箱」各擋一面、敲「鼓」能安定人心，是遊戲�
 function plain(){openSheet(`<h2>${V.name}</h2><ul class="bh">${BH[vol].map(([a,b])=>`<li><b>${a}</b><br>${b}</li>`).join('')}</ul><p class="src">${V.src}。${NOTE[vol]}</p><div class="act"><button id="ok">回去拼車</button></div>`,vol==0);$('ok').onclick=closeSheet}
 const INTRO=[['把六輛車圍成一圈，擋住騎兵。',[['車','把發亮的「車」拖到虛線圈上。'],['弩','圍好以後，你會站上營中央的望樓。點一下衝過來的騎兵，就射箭。']]],
 ['天黑以前，讓車走得越遠越好。',[['車','先拼車。拿起一個字，下面就會說它有什麼用。'],['人','再守車。「人」推車，騎兵會嚇跑他們；人越少，車越慢。']]],
-['天黑以前，讓車走得越遠越好。',[['轍','這輛車太寬，遇到「轍」就卡住，人會逃。把人拖回車後。'],['衣','拖兩件「衣」給「牛」，牛就來拉車。']]],
+['這一卷沒有敵人。天黑以前，讓車走得越遠越好。',[['轍','新車比舊車寬，車輪卡不進路上的「轍」，走走停停。有人逃走，就點一下他，叫他回來。'],['牛','人拉不動時，按左下的「牛」：兵夫賣掉衣物，租牛來拉車。']]],
 ['推著戰車，去京城解圍。',[['人','和卷二一樣：守住推車的「人」。人都逃光，車就停了。'],['槍','出發前，先決定「槍」要裝在車前還是車後。']]],
 ['一百多年後，你在整理這段舊事。',[['洗','把紅圈的字拖進水裡，看史書會變成什麼樣子。']]]];
 const seen=new Set;let coach=null;
@@ -178,11 +178,11 @@ function why(m){const a=[`你射中和刺倒${num(stat.kill)}騎，逃走過${nu
  if(k)a.push(k=='B'?'推車的人在車後，沒有東西保護，騎兵最常從那裡得手。':`車的${SD[k]}邊沒有箱，騎兵從那裡衝進來${num(h[k])}次。`);else if(li<9)a.push('車上的字越多越重，走得也越慢。');if(!stat.bow)a.push('車上沒有弩，所以射不了箭。');return a.join('')}
 function endMarch(){if(ph=='end')return;const n=Math.floor(li);res[vol]=n;const m=men().length;
  if(vol==1)report(`一日行${num(n)}里`,[why(m),'郭固的規畫沒有落實，剛才那段路是推想。沈括對宋神宗說，民間的大車「日不能行三十里，少蒙雨雪，則跬步不進」。','方震華也算過：一車二十五人，真正拿兵器作戰的只有十人。'],'方震華〈以車抗騎〉頁 14–16');
- else if(vol==2)report(`終日進${num(n)}里`,['李復的奏書說，新車比常車寬六七寸，「運不合轍，牽拽不行」。兵夫賣了衣物，自己花錢租牛，仍然「終日方進五、七里」。','最後兵夫逃亡，「戰車棄於道路」。這些車裡還沒有裝人，也沒有裝兵器。'],'方震華〈以車抗騎〉頁 17–19')}
+ else if(vol==2)report(`終日進${num(n)}里`,['一路上沒有遇到敵人，車還是走不動。','李復的奏書說，新車比常車寬六七寸，「運不合轍，牽拽不行」。兵夫賣了衣物，自己花錢租牛，仍然「終日方進五、七里」。','最後兵夫逃亡，「戰車棄於道路」。這些車裡還沒有裝人，也沒有裝兵器。'],'方震華〈以車抗騎〉頁 17–19')}
 
 /* ---------- 更新 ---------- */
 const weight=()=>(V.base||4)+on().reduce((a,p)=>a+(WT[p.ch]||0)*(1+p.wet*.8),0);
-const push=()=>men().reduce((a,p)=>a+(p.ch=='牛'?8:2.2),0)*(at('B').some(p=>p.ch=='鼓')?1.12:1);
+const push=()=>(men().reduce((a,p)=>a+(p.ch=='牛'?8:2.2),0)+(F&&F.ox?F.ox.length*9:0))*(at('B').some(p=>p.ch=='鼓')?1.12:1);
 function up(dt){if(FILM)return upFilm(dt);if(CLIP)return upClip(dt);if(paused)return;t+=dt;if(coach){if(coach.done()){const n=coach.next;unteach();n&&n()}else if(!coach.free){if(F&&F.turn!==undefined){F.yaw+=wrapA(F.turn-F.yaw)*(1-Math.exp(-9*dt));if(Math.abs(wrapA(F.turn-F.yaw))<.02)F.turn=undefined}if(F)F.in=Math.max(0,F.in-dt*1.3);return}}flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt*3);
  texts.forEach(q=>q.life-=dt);texts=texts.filter(q=>q.life>0);
  bits.forEach(b=>{b.life-=dt;b.vy+=700*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>GY()+4&&V&&V.mode=='march'){b.y=GY()+4;b.vx=b.vy=0}});bits=bits.filter(b=>b.life>0);
@@ -286,7 +286,7 @@ function part(p,k=1){const lv=p.out?clamp(1+Math.floor(p.wet*4.2),0,5):0,st=V.st
  if(p.ch=='輪'&&p.slot){g.lineWidth=5;g.strokeStyle=INK[st];g.beginPath();g.arc(p.x,p.y,39,0,TAU);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,33,0,TAU);g.stroke()}
  const a=p.state=='flee'&&p.will<0?.4:1,roof=p.slot&&p.slot[0]=='R',sp=(p.ch=='槍'||p.ch=='轅');
  if(roof){const w=clamp(p.wet,0,1);g.fillStyle=`rgba(${p.out?'15,19,21':'179,38,27'},.16)`;g.beginPath();g.moveTo(p.x-104,p.y+26);g.lineTo(p.x-76,p.y-24);g.lineTo(p.x+76,p.y-24);g.lineTo(p.x+104,p.y+26);g.fill()}
- if(V.fp&&p.ch=='箱'&&p.slot&&(ph=='build'||ph=='paper')){const i=boxes().indexOf(p);if(i<4)tags.push([p.x+16,p.y-27,'前左右後'[i]])}
+ if(V.fp&&!V.ruts&&p.ch=='箱'&&p.slot&&(ph=='build'||ph=='paper')){const i=boxes().indexOf(p);if(i<4)tags.push([p.x+16,p.y-27,'前左右後'[i]])}
  G(p.ch,p.x,p.y,z,{st,lv,r:p.r,a,sx:roof?2:1,sy:roof?.78:sp&&p.slot?2.1:1});
  if(p.state=='flee'&&p.will>=0){g.strokeStyle='#d5452f';g.lineWidth=2.5;g.setLineDash([5,5]);g.beginPath();g.arc(p.x,p.y,34,0,TAU);g.stroke();g.setLineDash([])}
  if(V.ruts&&p.ch=='人'&&p.slot&&ph=='out'&&!p.sold)G('衣',p.x+14,p.y-36,24,{st:'w',lv:0})}
@@ -294,7 +294,7 @@ let tags=[];
 function drawMarch(e,gy){tags=[];ruts.forEach(r=>G('轍',r.x,gy-8,46,{st:'b',lv:2,sy:.7}));
  foes.filter(f=>f.x>-120&&f.x<W+120).forEach(f=>{const o=f.x<e+40,a=Math.sin(f.ph);const dir=(f.st=='back'||f.st=='off'||f.st=='feint'&&tp>5)?-f.side:f.side;G('騎',f.x,f.y-Math.abs(a)*12,f.s,{st:o?'b':'p',lv:o?1:0,sk:-dir*(.16+.07*a),r:a*.06*dir})});
  const z={A:0,F:0,P:3,W:1,B:2,R:4};parts.filter(p=>p!==drag?.p).sort((a,b)=>(a.slot?z[a.slot[0]]:5)-(b.slot?z[b.slot[0]]:5)).forEach(p=>part(p));tags.forEach(([x,y,c])=>{g.fillStyle='#b3261b';g.beginPath();g.roundRect(x-19,y-11,38,22,11);g.fill();g.fillStyle='#fff';g.font='14px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('擋'+c,x,y+1)});
- if(ph=='build'&&V.fp){g.fillStyle='#b3261b';g.font='15px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('車前的槍',CX()+SLOT.F[0][0],gy+SLOT.F[0][1]-34);g.fillText('車後的槍',CX()+SLOT.A[0][0],gy+SLOT.A[0][1]-34)}
+ if(ph=='build'&&V.fp&&!V.ruts){g.fillStyle='#b3261b';g.font='15px S9';g.textAlign='center';g.textBaseline='middle';g.fillText('車前的槍',CX()+SLOT.F[0][0],gy+SLOT.F[0][1]-34);g.fillText('車後的槍',CX()+SLOT.A[0][0],gy+SLOT.A[0][1]-34)}
  if(ph=='build'){const ch=drag&&drag.p.ch;g.setLineDash([4,6]);g.lineWidth=1.6;g.strokeStyle='rgba(179,38,27,.6)';for(const k in SLOT){const pl=PLAN[vol]&&PLAN[vol][k];if(ch&&!kinds(ch).includes(k)||!ch&&!pl&&k!='B'&&k!='W')continue;SLOT[k].forEach((q,i)=>{if(parts.some(p=>p.slot&&p.slot[0]==k&&p.slot[1]==i&&p!==drag?.p))return;const x=CX()+q[0],y=gy+q[1];if(!ch&&!(pl&&pl[i])&&V.fp)return;if(pl&&pl[i])G(pl[i],x,y,k=='F'||k=='A'?40:k=='P'?52:k=='R'?60:54,{st:'r',a:ch==pl[i]?.5:.24,r:k=='F'?-1.62:k=='A'?1.62:0,sx:k=='R'?2:1,sy:k=='R'?.78:k=='F'||k=='A'?2.1:1});g.beginPath();if(k=='W')g.arc(x,y,38,0,TAU);else if(k=='R')g.rect(x-86,y-24,172,48);else if(k=='F'||k=='A')g.rect(x-46,y-19,92,38);else g.rect(x-27,y-27,54,54);g.stroke()})}g.setLineDash([])}
  else if(drag){g.setLineDash([4,6]);g.lineWidth=2;g.strokeStyle='rgba(213,69,47,.9)';for(const k of kinds(drag.p.ch))SLOT[k].forEach((q,i)=>{if(parts.some(p=>p.slot&&p.slot[0]==k&&p.slot[1]==i&&p!==drag.p))return;g.beginPath();g.arc(CX()+q[0],gy+q[1],24,0,TAU);g.stroke()});g.setLineDash([])}
  oxen.forEach(o=>{g.fillStyle='rgba(243,242,234,.8)';g.beginPath();g.arc(o.x,o.y,52,0,TAU);g.fill();G('牛',o.x,o.y-6,70,{st:'b'});g.fillStyle='#b3261b';g.font='17px S9';g.textAlign='center';g.textBaseline='middle';g.fillText(`還要${num(o.need)}衣`,o.x,o.y+38)});

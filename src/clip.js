@@ -12,7 +12,7 @@ const CLIPS=[
  ev:[[1.4,()=>{cfo(-.28,33);cfo(.06,36);cfo(.3,39);cfo(-.1,44)}],[3.1,cut],[3.6,()=>cshoot(0)],[4.9,()=>cshoot(1)]]},
 {caps:['朝廷下令照許彥圭的車樣造車，|新車比常車寬六七寸。','車輪對不上舊轍，拉不動，|兵夫逃亡，車丟在路上。'],
  cam:[[0,3.1,[-6.2,8.8,2.3],[-4.4,10,2.3],[0,2.2]],[3.1,6.3,[6.6,-8.2,3.1],[7.8,-6.4,3.1],[0,2]]],
- ev:[[3.1,cut],[3.4,cflee],[3.9,cflee],[4.4,cflee],[4.9,cflee],[5.4,cflee]]},
+ ev:[[3.1,cut],[3.5,cflee],[4.2,cflee],[4.9,cflee],[5.5,cflee]]},
 {caps:['宗澤的兵推戰車追擊，|金人佯敗後退。','金人前後夾擊，|推車的人丟下車逃走。'],
  cam:[[0,3.1,[6.8,-9.2,3.4],[5.2,-7.6,3.4],[-1,12]],[3.1,6.3,[-11.5,4,3.3],[-11,2,3.3],[0,.5]]],
  ev:[[0,()=>{for(let i=0;i<5;i++)F.foes.push({x:(i-2)*3.4,z:13+((i*7)%5)*2.4,st:'retreat',i,v:6,ph:i*1.3,s:2.8,sw:(i-2)*.5,shot:false})}],
@@ -20,7 +20,7 @@ const CLIPS=[
 function clip(i,done){const K=CLIPS[i];done=done||(()=>start(i,1));if(!K||!init3()){done();return}
  start(i,1);closeSheet();hint('');
  if(i==1){const P={B:'箱箱箱弩鼓弩',F:'槍槍',A:'槍槍',R:'氈'};for(const k in P)[...P[k]].forEach((c,j)=>place(add(c),[k,j]));[0,1,2,4,5].forEach(j=>place(add('人'),['P',j]))}
- if(i==2){[0,1].forEach(k=>place(add('輪'),['W',k]));place(add('轅'),['F',0]);[4,5].forEach(j=>place(add('人'),['P',j]))}
+ if(i==2){[0,1].forEach(k=>place(add('輪'),['W',k]));place(add('轅'),['F',0])}
  if(i==3)[1,2,4,5].forEach(j=>place(add('人'),['P',j]));
  CLIP={i,T:0,end:6.3,done,eye:3};document.body.classList.add('film');enterFP(i==0);F.in=.7;camClip()}
 function camClip(){const C=CLIP,K=CLIPS[C.i],c=K.cam.find(c=>C.T<c[1])||K.cam[K.cam.length-1],q=clamp((C.T-c[0])/(c[1]-c[0]),0,1),far=clamp(.806*FL()/(W/2),1,1.42),[lx,lz]=c[4];
