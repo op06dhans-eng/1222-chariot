@@ -91,6 +91,6 @@ function drawFilm(){const T=FILM.T,gy=H*.635,cx=W/2,fade=(a,b)=>seg(T,a,a+.7)*(1
   const k=seg(T,80,80.8);if(k>0){G('墨',cx-84,gy-230,190,{st:'g',a:k});G('兵',cx+84,gy-230,190,{st:'g',a:k});g.globalAlpha=k*.85;g.fillStyle='#cdb680';g.font='17px S6';g.textAlign='center';g.fillText('原文見方震華〈以車抗騎〉頁 5–6、13–16',cx,gy-90);g.globalAlpha=1}}
  // 白話字幕
  const L=C[3].split('\n'),z=Math.min(33,(W-30)/Math.max(...L.map(s=>s.length))),yc=(gy+30+H-96)/2;g.globalAlpha=ca;if(wet>.3){g.fillStyle='rgba(18,20,22,.78)';const w=Math.max(...L.map(s=>s.length))*z+40;g.fillRect(cx-w/2,yc-L.length*z*.78-8,w,L.length*z*1.56+16)}g.fillStyle=lite?'#ffe7a6':wet>.3?'#fff':ink;g.font=`${z}px S9`;g.textAlign='center';g.textBaseline='middle';L.forEach((s,i)=>g.fillText(s,cx,yc+(i-(L.length-1)/2)*z*1.45));g.globalAlpha=1}
-$('fpl').onclick=()=>{if(!FILM)return;FILM.play=!FILM.play;$('fpl').textContent=FILM.play?'暫停':'播放';if(!FILM.play&&rainG)rainG.gain.value=0};
+$('fpl').onclick=()=>{if(CLIP&&CLIPS[CLIP.i].long){CLIP.pause=!CLIP.pause;$('fpl').textContent=CLIP.pause?'播放':'暫停';return}if(!FILM)return;FILM.play=!FILM.play;$('fpl').textContent=FILM.play?'暫停':'播放';if(!FILM.play&&rainG)rainG.gain.value=0};
 $('fr').oninput=()=>{if(FILM)FILM.T=Math.min(FILM.end-.05,$('fr').value/1000*FILM.end)};
-$('fsk').onclick=endFilm;
+$('fsk').onclick=()=>{if(CLIP)return endClip();endFilm()};

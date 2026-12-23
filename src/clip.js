@@ -54,18 +54,19 @@ function vclip(i,done){const el=$('vv'),box=$('vc');let over=false;
  el.muted=mute;el.onerror=fail;el.onended=fin;el.onplaying=()=>{$('vl').hidden=true};el.ontimeupdate=()=>{$('vb').style.width=(el.currentTime/(el.duration||14)*100)+'%'};el.src='vid/v'+(i+1)+'.'+(window.__vext||'mp4');
  try{const p=el.play();if(p&&p.catch)p.catch(()=>{if(over)return;el.muted=true;const q=el.play();if(q&&q.catch)q.catch(fail)})}catch(e){fail()}}
 $('vc').onclick=()=>{if(VC)VC.skip()};
-function clip(i,done){const K=CLIPS[i];done=done||(()=>start(i,1));if(K&&i<4&&!vidBad&&!window.__novid)return vclip(i,done);if(!K||!init3()){done();return}
+function clip(i,done){const K=CLIPS[i];done=done||(()=>start(i<4?i:3,1));if(K&&i<4&&!vidBad&&!window.__novid)return vclip(i,done);if(!K||!init3()){done();return}
  clipSet(i);
- CLIP={i,T:0,end:K.end,done,eye:3,hz:W<720?.47:.37};document.body.classList.add('film');enterFP(i==0);F.in=.7;camClip()}
+ CLIP={i,T:0,end:K.end,done,eye:3,hz:W<720?.47:.37};document.body.classList.add('film');if(K.long){$('film').hidden=false;$('fpl').textContent='暫停';$('fr').value=0;$('fr').disabled=true}enterFP(i==0);F.in=.7;camClip()}
 /* 替玩家把這一卷的標準配置擺好（示範與測試共用） */
-function clipSet(i){if(i==4){start(1,1);closeSheet();hint('');const P={B:'箱箱箱弩鼓弩',A:'槍槍',R:'氈'};for(const k in P)[...P[k]].forEach((c,j)=>place(add(c),[k,j]));[0,1,2].forEach(j=>place(add('人'),['P',j]));return}start(i,1);closeSheet();hint('');
+function clipSet(i){if(i==5)i=3;if(i==4){start(1,1);closeSheet();hint('');const P={B:'箱箱箱弩鼓弩',A:'槍槍',R:'氈'};for(const k in P)[...P[k]].forEach((c,j)=>place(add(c),[k,j]));[0,1,2].forEach(j=>place(add('人'),['P',j]));return}start(i,1);closeSheet();hint('');
  if(i==1){const P={B:'箱箱箱弩鼓弩',F:'槍槍',A:'槍槍',R:'氈'};for(const k in P)[...P[k]].forEach((c,j)=>place(add(c),[k,j]));[0,1,2,4,5].forEach(j=>place(add('人'),['P',j]))}
  if(i==2){[0,1].forEach(k=>place(add('輪'),['W',k]));place(add('轅'),['F',0])}
  if(i==3)[1,2,4,5].forEach(j=>place(add('人'),['P',j]))}
+const clipBar=()=>{if($('fr').disabled){$('fr').disabled=false;$('film').hidden=true}};
 function camClip(){const C=CLIP,K=CLIPS[C.i],c=K.cam.find(c=>C.T<c[1])||K.cam[K.cam.length-1],q=clamp((C.T-c[0])/(c[1]-c[0]),0,1),far=clamp(.806*FL()/(W/2),1,1.42),[lx,lz]=c[4];
  const x=lerp(c[2][0],c[3][0],q),z=lerp(c[2][1],c[3][1],q);F.cx=lx+(x-lx)*far;F.cz=lz+(z-lz)*far;C.eye=lerp(c[2][2],c[3][2],q)*(1+(far-1)*.45);F.yaw=Math.atan2(lx-F.cx,lz-F.cz);F.bob=0;F.turn=undefined}
-function upClip(dt){const C=CLIP,T0=C.T;C.T+=dt;t+=dt;for(const[a,f]of CLIPS[C.i].ev)if(C.T>=a&&T0<=a&&(a>0||T0==0))f();if(CLIPS[C.i].tick)CLIPS[C.i].tick(C.T,dt);upFP(dt);if(CLIP!==C)return;camClip();if(C.T>=C.end)endClip()}
-function endClip(){const C=CLIP;if(!C)return;CLIP=null;document.body.classList.remove('film');leaveFP();F=null;shake=0;C.done()}
+function upClip(dt){const C=CLIP,T0=C.T;if(C.pause)return;if(CLIPS[C.i].long)$('fr').value=C.T/C.end*1000;C.T+=dt;t+=dt;for(const[a,f]of CLIPS[C.i].ev)if(C.T>=a&&T0<=a&&(a>0||T0==0))f();if(CLIPS[C.i].tick)CLIPS[C.i].tick(C.T,dt);upFP(dt);if(CLIP!==C)return;camClip();if(C.T>=C.end)endClip()}
+function endClip(){const C=CLIP;if(!C)return;CLIP=null;document.body.classList.remove('film');clipBar();leaveFP();F=null;shake=0;C.done()}
 /* 小方牌字幕 */
 function pill(s,x,y,fs,a){if(a<=0)return;g.font=fs+'px S9';let w=g.measureText(s).width;if(w>W-56){fs*=(W-56)/w;g.font=fs+'px S9';w=W-56}w+=fs*1.1;const h=fs*1.66;g.globalAlpha=a;g.fillStyle='rgba(40,33,22,.82)';g.fillRect(x-w/2,y-h/2,w,h);g.strokeStyle='rgba(246,232,196,.5)';g.lineWidth=1.5;g.strokeRect(x-w/2+2.5,y-h/2+2.5,w-5,h-5);g.fillStyle='#fffaf0';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y+fs*.05);g.globalAlpha=1}
 /* 金色發光虛線：地上的圈（r）或框住一個部件的方框（w、h），單位都是公尺 */
@@ -78,6 +79,48 @@ function clipHud(){const C=CLIP,K=CLIPS[C.i],nar=W<720,T=C.T,fa=(a,b)=>clamp((T-
  const k=clamp((T-1.45)/.45,0,1),e=k*k*(3-2*k),a0=clamp(T/.35,0,1)*(1-e);
  if(a0>0){const fs=Math.min(nar?50:70,W*.094);g.font=fs+'px S9';const bw=g.measureText(K.ttl).width+fs*1.5,bh=fs*1.8,y=H*(nar?.4:.45);g.globalAlpha=a0;g.fillStyle='rgba(40,33,22,.66)';g.fillRect(W/2-bw/2,y-bh/2,bw,bh);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.09;g.strokeStyle='rgba(24,18,10,.85)';g.strokeText(K.ttl,W/2,y+fs*.04);g.fillStyle='#fffaf0';g.fillText(K.ttl,W/2,y+fs*.04);g.globalAlpha=1}
  pill(K.ttl,W/2,nar?92:44,nar?23:30,e);
- for(const[a,b,s]of K.caps)if(T>a&&T<b)pill(s,W/2,nar?H*.72:H-92,nar?29:42,fa(a,b));
- if(!window.__rec){g.font='15px S6';g.textAlign='right';g.textBaseline='middle';g.fillStyle='rgba(40,33,22,.6)';g.fillRect(W-112,nar?21:27,100,34);g.fillStyle='#fff';g.fillText('點一下略過',W-22,nar?39:45)}
- g.fillStyle='#d9a941';g.fillRect(0,H-4,W*clamp(C.T/C.end,0,1),4)}
+ for(const[a,b,s]of K.caps)if(T>a&&T<b)pill(s,W/2,nar?H*.72:H-(K.long?150:92),nar?29:K.long?38:42,fa(a,b));
+ if(!window.__rec&&!K.long){g.font='15px S6';g.textAlign='right';g.textBaseline='middle';g.fillStyle='rgba(40,33,22,.6)';g.fillRect(W-112,nar?21:27,100,34);g.fillStyle='#fff';g.fillText('點一下略過',W-22,nar?39:45)}
+ if(!K.long||window.__rec){g.fillStyle='#d9a941';g.fillRect(0,H-4,W*clamp(C.T/C.end,0,1),4)}}
+
+/* ---------- 戰例：南華之戰（靖康二年三月壬寅，1127）。玩完卷四後看的說明動畫，借卷四的場景演。
+   經過照《三朝北盟會編》卷 85 引《遺史》（方震華文頁 21–22 所引的同一段）；地圖只示意相對位置。long＝長片：下方有暫停與略過，點畫面是暫停。 ---------- */
+const NHP={kd:[.63,.15],wn:[.45,.37],wnN:[.5,.3],nh:[.78,.6],bj:[.2,.87]};
+function nhMap(T,al,st){const nar=W<720,mw=nar?Math.min(W*.92,(H-420)/.95):Math.min(W*.9,(H-306)/.6),mh=mw*(nar?.95:.6),x0=W/2-mw/2,y0=nar?Math.max(130,H*.38-mh/2):96,P=k=>{const q=typeof k=='string'?NHP[k]:k;return[x0+q[0]*mw,y0+q[1]*mh]},fs=nar?clamp(mw/21,17,28):clamp(mw/29,18,34),L=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],u=(a,b)=>clamp((T-a)/(b-a),0,1);
+ g.save();g.globalAlpha=al;g.fillStyle='#e7dab8';g.fillRect(-9,-9,W+18,H+18);g.drawImage(TX.cream,-9,-9,W+18,H+18);g.strokeStyle='#1c1712';g.lineWidth=4;g.strokeRect(x0-12,y0-12,mw+24,mh+24);g.lineWidth=1.2;g.strokeRect(x0-5,y0-5,mw+10,mh+10);
+ const txt=(s,x,y,o={})=>{g.font=(o.fs||fs)+'px '+(o.f||'S9');g.textAlign=o.al||'left';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=(o.fs||fs)*.28;g.strokeStyle='rgba(236,224,192,.92)';g.strokeText(s,x,y);g.fillStyle=o.c||'#1c1712';g.fillText(s,x,y)};
+ const arrow=(a,b,k,col,lw,dash)=>{if(k<=0)return;const e=L(a,b,k),an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=lw*3.4;g.strokeStyle=g.fillStyle=col;g.lineWidth=lw;g.lineCap='round';g.setLineDash(dash||[]);g.beginPath();g.moveTo(...a);g.lineTo(e[0]-Math.cos(an)*h*.6,e[1]-Math.sin(an)*h*.6);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(...e);g.lineTo(e[0]-Math.cos(an-.42)*h,e[1]-Math.sin(an-.42)*h);g.lineTo(e[0]-Math.cos(an+.42)*h,e[1]-Math.sin(an+.42)*h);g.fill()};
+ const town=(k,name,big,side,sub)=>{const[x,y]=P(k),r=big?fs*.42:fs*.26;g.fillStyle='#1c1712';g.strokeStyle='#1c1712';g.lineWidth=2;if(big){g.strokeRect(x-r*1.5,y-r*1.5,r*3,r*3);g.fillRect(x-r*.8,y-r*.8,r*1.6,r*1.6)}else{g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}txt(name,x+side*(r*1.5+8),y,{al:side>0?'left':'right',fs:big?fs*1.08:fs});if(sub)txt(sub,x+side*(r*1.5+8),y+fs*1.15,{al:side>0?'left':'right',fs:fs*.72,f:'S6',c:'#5b4d38'})};
+ const R='#b3261b',K='#16181c',kd=P('kd'),wn=P('wn'),wnN=P('wnN'),nh=P('nh'),bj=P('bj');
+ /* 指北、年月、示意 */
+ {const[x,y]=P([.93,.1]);g.strokeStyle=g.fillStyle='#1c1712';g.lineWidth=2;g.beginPath();g.moveTo(x,y+fs*1.5);g.lineTo(x,y-fs*.3);g.stroke();g.beginPath();g.moveTo(x,y-fs*.9);g.lineTo(x-fs*.3,y-fs*.2);g.lineTo(x+fs*.3,y-fs*.2);g.fill();txt('北',x,y+fs*2.2,{al:'center',fs:fs*.8})}
+ txt('靖康二年（一一二七）三月',x0+10,y0+fs*.9,{fs:fs*.86});txt('位置示意，不按比例',x0+mw-8,y0+mh-fs*.6,{al:'right',fs:fs*.62,f:'S6',c:'#5b4d38'});
+ /* 汴京與圍城的金兵 */
+ town('bj','汴京',1,1,'京城，被金兵圍住');for(let i=0;i<8;i++){const a=i/8*TAU+T*.25,x=bj[0]+Math.cos(a)*fs*1.7,y=bj[1]+Math.sin(a)*fs*1.7;g.fillStyle=K;g.beginPath();g.moveTo(x,y-fs*.3);g.lineTo(x-fs*.26,y+fs*.2);g.lineTo(x+fs*.26,y+fs*.2);g.fill()}
+ town('kd','開德府',1,1,'宗澤駐軍');town('wn','衛南',0,-1);town('nh','南華',0,1);
+ {const[x,y]=kd;g.fillStyle=R;g.fillRect(x-fs*1.75,y-fs*1.6,fs*1,fs*.7);g.strokeStyle='#1c1712';g.lineWidth=2;g.beginPath();g.moveTo(x-fs*.75,y-fs*1.6);g.lineTo(x-fs*.75,y-fs*.1);g.stroke();txt('宋',x-fs*1.25,y-fs*1.24,{al:'center',fs:fs*.56,c:'#fff'});}
+ if(st==1){const a=u(5.4,6.6),b=u(7.2,7.9);if(a>0){g.globalAlpha=al*(1-b*.65);arrow(L(wn,kd,.12),L(wn,kd,.86),a,K,fs*.2);g.globalAlpha=al;const m=L(wn,kd,.5);txt(b>0?(nar?'金兵來攻，夜裡退走':'三月十一日金兵來攻，夜裡退走'):'三月十一日，金兵來攻',m[0]+fs*.9,m[1]+fs*.7,{fs:fs*.72,f:'S6'})}
+  const c=u(7.9,8.8),d=u(8.5,9.4);arrow(L(kd,wnN,.14),L(kd,wnN,.92),c,R,fs*.16,[fs*.5,fs*.4]);arrow(L(wnN,bj,.08),L(wnN,bj,.84),d,R,fs*.16,[fs*.5,fs*.4]);if(d>.3){const m=L(wnN,bj,.5);txt('想直接到京城下解圍',m[0]+fs*.7,m[1],{fs:fs*.76,c:R})}}
+ else{g.globalAlpha=al*.4;arrow(L(wnN,bj,.08),L(wnN,bj,.84),1,'#7a6a52',fs*.12,[fs*.4,fs*.4]);g.globalAlpha=al;arrow(L(kd,wnN,.14),L(kd,wnN,.94),u(31,31.6),R,fs*.2);
+  const x=u(31.5,31.9);if(x>0){g.strokeStyle=K;g.lineWidth=fs*.16;const z=fs*.36;g.beginPath();g.moveTo(wnN[0]-z,wnN[1]-z);g.lineTo(wnN[0]+z,wnN[1]+z);g.moveTo(wnN[0]+z,wnN[1]-z);g.lineTo(wnN[0]-z,wnN[1]+z);g.stroke();txt('衛南之北，金人伏兵',wnN[0]-fs*.9,wnN[1]-fs*.2,{fs:fs*.74,al:'right'})}
+  const o=[0,-fs*.55],A=(p,q)=>[[p[0]+o[0],p[1]+o[1]],[q[0]+o[0],q[1]+o[1]]],B=(p,q)=>[[p[0]-o[0],p[1]-o[1]],[q[0]-o[0],q[1]-o[1]]];
+  arrow(...A(L(wnN,nh,.1),L(wnN,nh,.9)),u(32,33.3),K,fs*.17);arrow(...B(L(wnN,nh,.06),L(wnN,nh,.8)),u(32.9,34.4),R,fs*.2);const m=L(wnN,nh,.5);if(T>32.4)txt('金人佯敗，向東',m[0]+fs*.3,m[1]-fs*1.5,{fs:fs*.74});if(T>33.4)txt('宗澤推車追',m[0]-fs*.4,m[1]+fs*1.5,{fs:fs*.74,c:R,al:'right'});
+  const e=u(34.5,35.3);if(e>0){for(const s of[-1,1]){const p=[nh[0]+s*fs*3.4,nh[1]-s*fs*2.6];arrow(p,L(p,nh,.74),e,K,fs*.2)}txt('兩頭掩擊',nh[0],nh[1]+fs*1.9,{al:'center',fs:fs*.86})}}
+ g.restore()}
+function nhPanels(T){const nar=W<720,E=[[66.6,'《三朝北盟會編》引《遺史》','「官軍大敗」，推車的人「皆委而走」'],[70.4,'《宋史・宗澤傳》','士卒「無不一當百」，「金人大敗」'],[74.2,'李心傳（南宋史家）','兵敗是政敵的說法，「恐未足信」'],[78,'吳泳（上奏宋理宗）','宗澤「以戰車當其衝」，是「制馬良策」'],[81.8,'方震華（二〇二二）','比對金朝文獻，宗澤確實兵敗南華']],fs=Math.min(nar?29:34,(W-70)/18.5),lh=fs*2.55,y0=nar?H*.4-lh*2.2:178;
+ g.textAlign='center';g.textBaseline='middle';const a0=clamp((T-65.2)/.6,0,1);g.globalAlpha=a0;g.font=fs*1.2+'px S9';g.fillStyle='#fff3d0';g.fillText('同一仗，後來的人怎麼寫？',W/2,y0-fs*1.9);g.fillStyle='rgba(233,194,100,.8)';g.fillRect(W/2-fs*6,y0-fs*.95,fs*12,2);
+ E.forEach(([t0,who,s],i)=>{const a=clamp((T-t0)/.5,0,1);if(a<=0)return;const y=y0+i*lh+(1-a)*12,last=i==4;g.globalAlpha=a;g.font=fs*.68+'px S6';g.fillStyle='#e9c264';g.fillText(who,W/2,y);g.font=fs+'px S9';g.fillStyle=last?'#fff3d0':'#f3ecd8';g.fillText(s,W/2,y+fs*1.02)});
+ const b=clamp((T-85.6)/.6,0,1);if(b>0){g.globalAlpha=b;const y=y0+5*lh+fs*.3;pill('失敗的戰例，成了後人仿效的典範',W/2,y,fs*1.08,b);g.globalAlpha=b;g.font=fs*.56+'px S6';g.fillStyle='#cfc4a4';g.fillText('方震華〈以車抗騎〉頁 21–22、30–31',W/2,y+fs*1.9)}g.globalAlpha=1}
+CLIPS.push({ttl:'南華之戰',tag:'戰例',long:1,end:90,
+ cam:[[0,9.5,[6.8,-9.2,3.7],[5.2,-7.6,3.7],[-1,12]],[9.5,17,[7.6,-11.5,4.3],[5.2,-7.4,3.5],[-1,12]],[17,21.5,[4.4,-8,1.8],[3.4,-6.6,1.8],[-.6,-1.6]],[21.5,25.2,[4.6,-6.4,3.1],[3.6,-4.2,2.9],[-1,26]],[25.2,31,[3.6,15.5,1.75],[2.2,19.5,1.75],[-13,62]],[31,36.5,[-15,-3,6],[-15,-3,6],[0,1]],
+  [36.5,41,[-15,-3,6],[-12.6,2.4,5.1],[0,1]],[41,48,[-9,8.4,2.2],[-7.4,5.2,2.2],[2,-2]],[48,58,[7.2,-9,3],[8.8,-6.2,3.3],[-1,-1.4]],[58,66,[9,-10,4.2],[12,-13,6],[0,2]],[66,90,[12,-13,6],[13.4,-14.6,6.5],[0,2]]],
+ caps:[[1.9,5.4,'金兵圍著汴京'],[5.4,9.5,'宗澤在開德擊退金兵，「謂金甚易與耳」'],[9.8,13.2,'壬寅，宗澤「領兵推戰車追襲」'],[13.2,17,'「欲徑入京城下解圍」'],[17.2,21.5,'這種車，劉浩試造時「試之不可運」'],[21.8,25.2,'「至衛南之北，逢見金人伏兵」'],[25.2,31,'「接戰，金人佯敗，向東趨南華縣」'],[31.4,36.5,'「澤追至南華」'],
+  [36.8,41,'「遇金人兩頭掩擊」'],[41,44.6,'「官軍大敗」'],[44.6,48,'先鋒王孝忠「中箭墜馬死」'],[48.2,53.2,'「戰車大而難運，推駕之者苦之」'],[53.2,58,'「一旦遇倉卒，皆委而走」'],[58.3,62,'宗澤「變易衣服」，混在敗兵裡連夜逃脫'],[62,65.4,'「金人取戰車，盡載軍實而去」']],
+ marks:[[17.4,21.5,()=>box(0,1,0,2.1,1)]],
+ ev:[[21.6,()=>{for(const[a,d]of[[-.42,46],[-.2,49],[.02,47],[.24,51],[.46,48],[-.08,55],[.34,57]])cfo(a,d,{v:9.6})}],[24.1,()=>cshoot(0)],[24.7,()=>cshoot(1)],
+  [25.2,()=>F.foes.forEach((f,i)=>{f.st='retreat';f.v=4.9+i%3*.45;f.sw=-1.5-(i%4)*.5})],[30.9,()=>F.foes.forEach(f=>f.dead=1)],
+  [36.6,()=>{bell(98,2,.3);shake=.8;for(let i=0;i<8;i++){cfo(-.7+i*.2+rnd(-.05,.05),40+(i*7)%5*4,{v:9.8,shot:i%2==0});cfo(Math.PI-.7+i*.2+rnd(-.05,.05),42+(i*5)%4*4,{v:9.8,shot:i%2==1})}}],[40.8,()=>{F.jam=999;shake=.6}],
+  [48.8,cflee],[49.9,cflee],[51,cflee],[52.2,cflee],[53.4,cflee],[54.4,cflee]],
+ tick(T,dt){tp=5;if(T<48.6)crew().forEach(p=>p.mor=1);if(T>36)for(const f of F.foes){const d=Math.hypot(f.x,f.z);if(f.st=='go'&&d<(f.rd||(f.rd=9.2+rnd(4.5)))){f.st='ring';f.shot=false}else if(f.st=='away')f.st='go'}},
+ hud(T){const f=(a,b)=>clamp((T-a)/.45,0,1)*clamp((b-T)/.45,0,1);if(T<9.95)nhMap(T,clamp((9.95-T)/.45,0,1),1);const m2=f(30.8,36.7);if(m2>0)nhMap(T,m2,2);
+  const dk=clamp((T-57)/4,0,1)*.42+clamp((T-64.6)/1.4,0,1)*.34;if(dk>0){g.fillStyle=`rgba(8,11,20,${dk})`;g.fillRect(-9,-9,W+18,H+18)}if(T>65)nhPanels(T)}});
